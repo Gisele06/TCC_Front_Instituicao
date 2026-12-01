@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "iniciar": "vite",
-    "test": "node --test testes/cache.test.js"
+    "test": "node --test testes/integracao.test.mjs"
   },
   "dependencies": {
     "@fontsource/alice": "^5.0.0",

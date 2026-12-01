@@ -4,7 +4,8 @@
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  padding: clamp(20px, 2.5vh, 28px) clamp(20px, 2vw, 30px) clamp(18px, 2.2vh, 24px);
+  padding: clamp(20px, 2.5vh, 28px) clamp(20px, 2vw, 30px)
+    clamp(18px, 2.2vh, 24px);
   border: 1px solid #d8d4c2;
   border-radius: clamp(20px, 1.8vw, 28px);
   background: #f7f6ee;
@@ -215,7 +216,9 @@
   -webkit-text-stroke: 0.35px #153532;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .chat-formulario input::placeholder {
@@ -265,4 +268,15 @@
   width: 20px;
   height: 20px;
   object-fit: contain;
+}
+.chat-avatar-identificado {
+  overflow: hidden;
+  color: #fff;
+  background: #254337;
+  font-weight: 600;
+}
+.chat-avatar.chat-avatar-identificado img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

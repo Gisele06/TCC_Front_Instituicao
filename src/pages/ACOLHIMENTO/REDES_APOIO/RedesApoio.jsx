@@ -24,7 +24,7 @@ function RedesApoio() {
   const [buscaTexto, definirBuscaTexto] = useState("");
   const [redeSelecionadaId, definirRedeSelecionadaId] = useState(null);
   const [localizacaoUsuario, definirLocalizacaoUsuario] = useState(() =>
-    lerLocalizacaoEmCache()
+    lerLocalizacaoEmCache(),
   );
 
   useEffect(() => {
@@ -45,13 +45,13 @@ function RedesApoio() {
         const enriquecida = enriquecerRede(item, indice, referenciaOrigem);
         return {
           ...enriquecida,
-          distanciaKm: calcularDistanciaKm(referenciaOrigem, {
+          distanciaKm: calcularDistanciaKm(localizacaoUsuario, {
             lat: enriquecida.latitude,
             lng: enriquecida.longitude,
           }),
         };
       }),
-    [redesBrutas, referenciaOrigem]
+    [redesBrutas, referenciaOrigem, localizacaoUsuario],
   );
 
   const redesFiltradas = useMemo(() => {
@@ -69,7 +69,7 @@ function RedesApoio() {
   }, [redes, categoriaAtiva, buscaTexto]);
 
   const totalProximas = redes.filter(
-    (r) => r.distanciaKm != null && r.distanciaKm <= 5
+    (r) => r.distanciaKm != null && r.distanciaKm <= 5,
   ).length;
   const totalDisponiveis = redes.filter((r) => r.disponivel !== false).length;
 
@@ -85,6 +85,23 @@ function RedesApoio() {
 
   return (
     <div className="redes-apoio-bloco">
+      {redes.some((r) => r.fonte_dados === "openstreetmap") && (
+        <small>
+          Dados de locais importados:{" "}
+          <a href="https://www.geoapify.com/" target="_blank" rel="noreferrer">
+            Geoapify
+          </a>{" "}
+          ·{" "}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noreferrer"
+          >
+            © OpenStreetMap contributors
+          </a>
+          .
+        </small>
+      )}
       <div className="redes-apoio-estatisticas">
         <CardInformacao
           icone={iconePrancheta}

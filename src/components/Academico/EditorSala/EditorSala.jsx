@@ -1,22 +1,11 @@
+import { catalogo } from "../../../js/integracao/dados.js";
 import { useState } from "react";
 import Input from "../../Gerais/Input/Input.jsx";
 import { criarId } from "../../../js/Rotas_ACADEMICO/gerenciamento.js";
 import CabecalhoEditor from "../CabecalhoEditor/CabecalhoEditor.jsx";
 import AcoesFormulario from "../AcoesFormulario/AcoesFormulario.jsx";
-import {
-  ICONES_SALA,
-  obterIconeSala,
-} from "../IconesSala/IconesSala.jsx";
+import { ICONES_SALA, obterIconeSala } from "../IconesSala/IconesSala.jsx";
 import "./EditorSala.css";
-
-const TIPOS_SALA = [
-  "Sala de aula",
-  "Laboratório",
-  "Auditório",
-  "Biblioteca",
-  "Multiuso",
-  "Outro",
-];
 
 function EditorSala({ existente, aoVoltar, aoSalvar }) {
   const [nome, definirNome] = useState(existente?.nome ?? "");
@@ -142,9 +131,9 @@ function EditorSala({ existente, aoVoltar, aoSalvar }) {
                   obrigatorio
                   classeCampo="academico-popover"
                 >
-                  {TIPOS_SALA.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
+                  {catalogo("tipos_sala").map((item) => (
+                    <option key={item.id} value={item.tipo}>
+                      {item.tipo}
                     </option>
                   ))}
                 </Input>
@@ -205,10 +194,7 @@ function EditorSala({ existente, aoVoltar, aoSalvar }) {
             </div>
 
             <div className="academico-icone-selecionado-rodape">
-              <span
-                className="academico-icone-preview-mini"
-                aria-hidden="true"
-              >
+              <span className="academico-icone-preview-mini" aria-hidden="true">
                 {iconeSelecionadoObj.render()}
               </span>
               <span className="academico-icone-preview-linha">

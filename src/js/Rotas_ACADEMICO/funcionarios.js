@@ -1,83 +1,65 @@
-const CHAVE_FUNCIONARIOS = "bloom_funcionarios_v1";
-
-export const CARGOS_FUNCIONARIO = [
-  "Coordenador",
-  "Diretor",
-  "Professor",
-  "Psicólogo",
-  "Orientador educacional",
-  "Secretaria",
-  "Apoio pedagógico",
-  "Outro",
-];
-
-const FUNCIONARIOS_INICIAIS = [
-  {
-    id: "func-1",
-    nome: "Manoel Gomes",
-    email: "manoel.gomes@bloom.edu.br",
-    cargo: "Professor",
-    foto: "",
-    ativa: true,
-  },
-  {
-    id: "func-2",
-    nome: "Semog Leonam",
-    email: "semog.leonam@bloom.edu.br",
-    cargo: "Coordenador",
-    foto: "",
-    ativa: true,
-  },
-];
-
-function lerLista() {
-  try {
-    const salvo = localStorage.getItem(CHAVE_FUNCIONARIOS);
-    if (salvo) {
-      const lista = JSON.parse(salvo);
-      if (Array.isArray(lista)) return lista;
-    }
-  } catch {
-    // Ignora falha de leitura no storage
-  }
-  return FUNCIONARIOS_INICIAIS;
-}
-
-function salvarLista(lista) {
-  try {
-    localStorage.setItem(CHAVE_FUNCIONARIOS, JSON.stringify(lista));
-  } catch {
-    // Ignora falha de escrita no storage
-  }
-  return lista;
-}
-
-export function obterFuncionarios() {
-  return lerLista();
-}
-
-export function cadastrarFuncionario(dados) {
-  const atual = lerLista();
-  const novo = {
-    id: `func-${Date.now()}`,
-    nome: dados.nome.trim(),
-    email: dados.email.trim().toLowerCase(),
-    cargo: dados.cargo || "",
-    foto: dados.foto || "",
-    ativa: dados.ativa !== false,
-  };
-  return salvarLista([novo, ...atual]);
-}
-
-export function atualizarFuncionario(id, alteracoes) {
-  const atual = lerLista();
-  const atualizada = atual.map((item) =>
-    item.id === id ? { ...item, ...alteracoes } : item,
+import { inst, post, patch, del, enviarImagem } from "../integracao/api.js";
+import {
+  ler,
+  obter,
+  carregar,
+  idCatalogo,
+  catalogo,
+} from "../integracao/dados.js";
+export const obterCargos = () => catalogo("cargos").map((c) => c.nome);
+export const obterFuncionarios = () => ler("funcionarios");
+export async function cadastrarFuncionario(d) {
+  const url = await enviarImagem(d.foto);
+  const r = await inst(
+    "/funcionarios",
+    post({
+      nome: d.nome,
+      email: d.email,
+      id_cargo: idCatalogo("cargos", d.cargo),
+      url_foto: url,
+    }),
   );
-  return salvarLista(atualizada);
+  if (r.token_reconciliacao) {
+    await inst(
+      "/funcionarios/vinculos/reconciliar",
+      post({ token_reconciliacao: r.token_reconciliacao }),
+    );
+  }
+  await carregar("funcionarios");
+  const f = obterFuncionarios().find((f) => f.email === d.email);
+  if (!f)
+    throw new Error(
+      "Vínculo pendente. Confira a API de autenticação antes de repetir.",
+    );
+  if (d.ativa === false) await atualizarFuncionario(f.id, { ativa: false });
+  return obterFuncionarios();
+}
+export async function atualizarFuncionario(id, d) {
+  const a = obter("funcionarios", id);
+  if (!a) throw new Error("Funcionário não encontrado.");
+  if (
+    ["nome", "email", "cargo"].some((k) => d[k] !== undefined && d[k] !== a[k])
+  )
+    throw new Error(
+      "A API permite alterar somente o status e desvincular funcionários; nome, e-mail e cargo não são editáveis.",
+    );
+  if (d.ativa !== undefined)
+    await inst(
+      `/funcionarios/${Number(id)}/status`,
+      patch({ ativo: !!d.ativa }),
+    );
+  await carregar("funcionarios");
+  return obterFuncionarios();
+}
+export async function excluirFuncionario(id) {
+  await inst(`/funcionarios/${Number(id)}/vinculo`, del);
+  await carregar("funcionarios");
+  return obterFuncionarios();
 }
 
-export function excluirFuncionario(id) {
-  const atual = lerLista();
-  return salvarLista(atual.filter((item) => item.id !== id));
+export async function redefinirSenhaFuncionario(id) {
+  const d = await inst(`/funcionarios/${Number(id)}/redefinir-senha`, post({}));
+  if (!d.redefinicao_senha?.link_enviado)
+    throw new Error("Envio não confirmado pela API.");
+  return true;
 }

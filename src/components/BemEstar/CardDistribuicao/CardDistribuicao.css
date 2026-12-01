@@ -18,3 +18,28 @@
 .panorama-painel-distribuicao .bloom-barra-segmentada {
   margin-top: calc(24 * var(--un));
 }
+
+.panorama-distribuicao-vazio {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--un));
+  margin-top: calc(24 * var(--un));
+  font-family: var(--familia-da-fonte);
+}
+
+.panorama-distribuicao-trilho-vazio {
+  height: calc(42 * var(--un));
+  border: 1px dashed #d7d4c6;
+  border-radius: calc(10 * var(--un));
+  background: #faf9f2;
+}
+
+.panorama-distribuicao-vazio p {
+  margin: 0;
+  color: #728c89;
+  font-size: calc(16 * var(--un));
+  font-weight: normal;
+  -webkit-text-stroke: 0.35px #728c89;
+  line-height: 1.3;
+  text-align: center;
+}

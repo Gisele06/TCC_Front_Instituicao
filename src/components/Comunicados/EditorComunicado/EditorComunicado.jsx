@@ -9,7 +9,14 @@ import "./EditorComunicado.css";
 function IconeAlinhamento({ tipo }) {
   if (tipo === "center") {
     return (
-      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+      <svg
+        viewBox="0 0 18 18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
         <line x1="3" y1="4.5" x2="15" y2="4.5" />
         <line x1="5" y1="9" x2="13" y2="9" />
         <line x1="3.5" y1="13.5" x2="14.5" y2="13.5" />
@@ -18,7 +25,14 @@ function IconeAlinhamento({ tipo }) {
   }
   if (tipo === "right") {
     return (
-      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+      <svg
+        viewBox="0 0 18 18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
         <line x1="3" y1="4.5" x2="15" y2="4.5" />
         <line x1="6.5" y1="9" x2="15" y2="9" />
         <line x1="4.5" y1="13.5" x2="15" y2="13.5" />
@@ -27,7 +41,14 @@ function IconeAlinhamento({ tipo }) {
   }
   if (tipo === "justify") {
     return (
-      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+      <svg
+        viewBox="0 0 18 18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
         <line x1="3" y1="4.5" x2="15" y2="4.5" />
         <line x1="3" y1="9" x2="15" y2="9" />
         <line x1="3" y1="13.5" x2="15" y2="13.5" />
@@ -35,7 +56,14 @@ function IconeAlinhamento({ tipo }) {
     );
   }
   return (
-    <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 18 18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
       <line x1="3" y1="4.5" x2="15" y2="4.5" />
       <line x1="3" y1="9" x2="11.5" y2="9" />
       <line x1="3" y1="13.5" x2="13.5" y2="13.5" />
@@ -46,7 +74,14 @@ function IconeAlinhamento({ tipo }) {
 function IconeLista({ ordenada = false }) {
   if (ordenada) {
     return (
-      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+      <svg
+        viewBox="0 0 18 18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
         <line x1="7" y1="5" x2="15" y2="5" />
         <line x1="7" y1="9" x2="15" y2="9" />
         <line x1="7" y1="13" x2="15" y2="13" />
@@ -55,7 +90,14 @@ function IconeLista({ ordenada = false }) {
     );
   }
   return (
-    <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 18 18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
       <circle cx="3.8" cy="5" r="1" fill="currentColor" stroke="none" />
       <circle cx="3.8" cy="9" r="1" fill="currentColor" stroke="none" />
       <circle cx="3.8" cy="13" r="1" fill="currentColor" stroke="none" />
@@ -66,7 +108,11 @@ function IconeLista({ ordenada = false }) {
   );
 }
 
-function EditorComunicado({ valor = "", aoAlterar, placeholder = "Digite o conteúdo do comunicado" }) {
+function EditorComunicado({
+  valor = "",
+  aoAlterar,
+  placeholder = "Digite o conteúdo do comunicado",
+}) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -121,27 +167,39 @@ function EditorComunicado({ valor = "", aoAlterar, placeholder = "Digite o conte
           <button
             type="button"
             title="Título principal"
-            className={editor.isActive("heading", { level: 1 }) ? "estado-ativo" : ""}
+            className={
+              editor.isActive("heading", { level: 1 }) ? "estado-ativo" : ""
+            }
             onMouseDown={impedirPerdaFoco}
-            onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+            onClick={() =>
+              editor.chain().focus().toggleHeading({ level: 1 }).run()
+            }
           >
             H1
           </button>
           <button
             type="button"
             title="Título secundário"
-            className={editor.isActive("heading", { level: 2 }) ? "estado-ativo" : ""}
+            className={
+              editor.isActive("heading", { level: 2 }) ? "estado-ativo" : ""
+            }
             onMouseDown={impedirPerdaFoco}
-            onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+            onClick={() =>
+              editor.chain().focus().toggleHeading({ level: 2 }).run()
+            }
           >
             H2
           </button>
           <button
             type="button"
             title="Subtítulo"
-            className={editor.isActive("heading", { level: 3 }) ? "estado-ativo" : ""}
+            className={
+              editor.isActive("heading", { level: 3 }) ? "estado-ativo" : ""
+            }
             onMouseDown={impedirPerdaFoco}
-            onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
+            onClick={() =>
+              editor.chain().focus().toggleHeading({ level: 3 }).run()
+            }
           >
             H3
           </button>
@@ -183,7 +241,9 @@ function EditorComunicado({ valor = "", aoAlterar, placeholder = "Digite o conte
           <button
             type="button"
             title="Alinhar à esquerda"
-            className={editor.isActive({ textAlign: "left" }) ? "estado-ativo" : ""}
+            className={
+              editor.isActive({ textAlign: "left" }) ? "estado-ativo" : ""
+            }
             onMouseDown={impedirPerdaFoco}
             onClick={() => editor.chain().focus().setTextAlign("left").run()}
           >
@@ -192,7 +252,9 @@ function EditorComunicado({ valor = "", aoAlterar, placeholder = "Digite o conte
           <button
             type="button"
             title="Centralizar"
-            className={editor.isActive({ textAlign: "center" }) ? "estado-ativo" : ""}
+            className={
+              editor.isActive({ textAlign: "center" }) ? "estado-ativo" : ""
+            }
             onMouseDown={impedirPerdaFoco}
             onClick={() => editor.chain().focus().setTextAlign("center").run()}
           >
@@ -201,7 +263,9 @@ function EditorComunicado({ valor = "", aoAlterar, placeholder = "Digite o conte
           <button
             type="button"
             title="Alinhar à direita"
-            className={editor.isActive({ textAlign: "right" }) ? "estado-ativo" : ""}
+            className={
+              editor.isActive({ textAlign: "right" }) ? "estado-ativo" : ""
+            }
             onMouseDown={impedirPerdaFoco}
             onClick={() => editor.chain().focus().setTextAlign("right").run()}
           >
@@ -210,7 +274,9 @@ function EditorComunicado({ valor = "", aoAlterar, placeholder = "Digite o conte
           <button
             type="button"
             title="Justificar"
-            className={editor.isActive({ textAlign: "justify" }) ? "estado-ativo" : ""}
+            className={
+              editor.isActive({ textAlign: "justify" }) ? "estado-ativo" : ""
+            }
             onMouseDown={impedirPerdaFoco}
             onClick={() => editor.chain().focus().setTextAlign("justify").run()}
           >

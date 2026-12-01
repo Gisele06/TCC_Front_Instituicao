@@ -54,7 +54,9 @@
   background: #faf9f2;
   box-shadow: 0 2px 6px rgb(18 51 48 / 4%);
   box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .eventos-busca.bloom-busca:focus-within {
@@ -130,7 +132,10 @@
   display: grid;
   width: 100%;
   min-width: 0;
-  grid-template-columns: clamp(68px, 5.4vw, 84px) minmax(0, 1.55fr) minmax(128px, 0.85fr) auto auto 24px;
+  grid-template-columns: clamp(68px, 5.4vw, 84px) minmax(0, 1.55fr) minmax(
+      128px,
+      0.85fr
+    ) auto auto 24px;
   align-items: center;
   gap: clamp(10px, 1.25vw, 18px);
   padding: clamp(14px, 1.8vh, 18px) clamp(16px, 1.5vw, 22px);

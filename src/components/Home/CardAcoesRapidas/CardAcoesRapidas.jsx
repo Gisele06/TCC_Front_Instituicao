@@ -18,7 +18,9 @@ function CardAcoesRapidas({ acoesRapidas, aoCriarEvento }) {
             <button
               className="inicio-rapida-acao-botao"
               type="button"
-              onClick={acao.rotulo === "Criar evento" ? aoCriarEvento : acao.acao}
+              onClick={
+                acao.rotulo === "Criar evento" ? aoCriarEvento : acao.acao
+              }
             >
               <span>{acao.rotulo}</span>
               <img src={iconeSetaDireita} alt="" />

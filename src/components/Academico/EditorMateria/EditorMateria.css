@@ -11,7 +11,8 @@
 /* ===== Card esquerdo: Informações da matéria ===== */
 .academico-card-materia {
   gap: clamp(16px, 2.2vh, 24px);
-  padding: clamp(22px, 2.8vh, 32px) clamp(24px, 2.4vw, 34px) clamp(32px, 4.5vh, 56px);
+  padding: clamp(22px, 2.8vh, 32px) clamp(24px, 2.4vw, 34px)
+    clamp(32px, 4.5vh, 56px);
 }
 
 .academico-card-materia .academico-campo > span:first-child {
@@ -87,7 +88,9 @@
   background: #faf9f2;
   box-shadow: 0 2px 6px rgb(18 51 48 / 4%);
   box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .academico-cursos-filtro-busca.bloom-busca:focus-within {
@@ -163,7 +166,9 @@
   cursor: pointer;
   overflow: hidden;
   box-sizing: border-box;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .academico-curso-opcao:hover {
@@ -197,7 +202,9 @@
   border-radius: 7px;
   background: #f4f3eb;
   color: #ffffff;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .academico-curso-opcao--marcado .academico-curso-caixa {

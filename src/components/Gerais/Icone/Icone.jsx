@@ -2,7 +2,10 @@ import "./Icone.css";
 
 function Icone({ icone, rotulo = "ícone", tamanho = "1.2vw", className = "" }) {
   return (
-    <span className={"icone-espaco " + className} style={{ width: tamanho, height: tamanho }}>
+    <span
+      className={"icone-espaco " + className}
+      style={{ width: tamanho, height: tamanho }}
+    >
       {icone ? icone : <span className="icone-espaco-dica">{rotulo}</span>}
     </span>
   );
@@ -32,7 +35,13 @@ export function IconeSetaVariacao({ sentido = "cima", ...props }) {
 export function IconeMarcar(props) {
   return (
     <svg {...base} {...props}>
-      <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M5 12.5l4.5 4.5L19 7.5"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

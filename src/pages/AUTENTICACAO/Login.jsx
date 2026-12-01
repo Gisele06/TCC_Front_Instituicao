@@ -1,8 +1,11 @@
 import { useState, useRef } from "react";
-import { autenticarUsuario, autenticarUsuarioGoogle } from "../../js/Rotas_LOGIN/rotas_LOGIN.js";
+import {
+  autenticarUsuario,
+  autenticarUsuarioGoogle,
+} from "../../js/Rotas_LOGIN/rotas_LOGIN.js";
 import { motion, useReducedMotion } from "framer-motion";
 import { createPortal } from "react-dom";
-import { useGoogleLogin } from "@react-oauth/google";
+import { GoogleLogin } from "@react-oauth/google";
 import Input from "../../components/Gerais/Input/Input.jsx";
 import LayoutAutenticacao from "../../components/Login/LayoutAutenticacao/LayoutAutenticacao.jsx";
 import Botao from "../../components/Gerais/Botao/Botao.jsx";
@@ -27,7 +30,10 @@ function Login({ aoEntrar, aoCriarConta, aoRecuperarSenha }) {
   function dispararEntrada() {
     if (entradaIniciada.current) return;
     entradaIniciada.current = true;
-    if (reduzirMovimento) { aoEntrar(); return; }
+    if (reduzirMovimento) {
+      aoEntrar();
+      return;
+    }
     definirSaindo(true);
   }
 
@@ -46,17 +52,14 @@ function Login({ aoEntrar, aoCriarConta, aoRecuperarSenha }) {
     }
   }
 
-  const loginComGoogle = useGoogleLogin({
-    onSuccess: async (resposta) => {
-      try {
-        await autenticarUsuarioGoogle(resposta.access_token);
-        dispararEntrada();
-      } catch (e) {
-        definirErro(e.message);
-      }
-    },
-    onError: () => definirErro("Não foi possível entrar com Google."),
-  });
+  const loginComGoogle = async (resposta) => {
+    try {
+      await autenticarUsuarioGoogle(resposta.credential);
+      dispararEntrada();
+    } catch (e) {
+      definirErro(e.message);
+    }
+  };
 
   return (
     <LayoutAutenticacao>
@@ -69,7 +72,10 @@ function Login({ aoEntrar, aoCriarConta, aoRecuperarSenha }) {
             ? { opacity: 0, scale: 1.06, y: -10, filter: "blur(10px)" }
             : { opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }
         }
-        transition={{ duration: reduzirMovimento ? 0 : 0.35, ease: CURVA_CINEMATICA }}
+        transition={{
+          duration: reduzirMovimento ? 0 : 0.35,
+          ease: CURVA_CINEMATICA,
+        }}
       >
         <motion.div
           className="acesso-cartao-conteudo"
@@ -147,14 +153,12 @@ function Login({ aoEntrar, aoCriarConta, aoRecuperarSenha }) {
 
           <div className="acesso-redes">
             <div className="acesso-redes-botao">
-              <button
-                type="button"
-                className="bloom-botao bloom-botao-contorno"
-                onClick={() => loginComGoogle()}
-              >
-                <img src={iconeGoogle} alt="" />
-                Entrar com Google
-              </button>
+              <GoogleLogin
+                onSuccess={loginComGoogle}
+                onError={() =>
+                  definirErro("Não foi possível entrar com Google.")
+                }
+              />
             </div>
 
             <div className="acesso-redes-botao">
@@ -200,7 +204,7 @@ function Login({ aoEntrar, aoCriarConta, aoRecuperarSenha }) {
               aoEntrar();
             }}
           />,
-          document.body
+          document.body,
         )}
     </LayoutAutenticacao>
   );

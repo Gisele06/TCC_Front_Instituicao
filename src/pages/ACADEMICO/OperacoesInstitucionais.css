@@ -1,0 +1,53 @@
+/* Apenas os controles complementares; mantém o restante do gerenciamento. */
+.operacoes-academicas {
+  margin: 0 0 1rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid #d8d4c2;
+  border-radius: 20px;
+  background: #f7f6ee;
+  color: #153532;
+  font-family: var(--familia-da-fonte);
+}
+.operacoes-academicas summary {
+  cursor: pointer;
+}
+.operacoes-academicas > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+}
+.operacoes-academicas > div > p {
+  flex-basis: 100%;
+  margin: 4px 0;
+}
+.operacoes-academicas button,
+.operacoes-academicas input,
+.operacoes-academicas select {
+  font: inherit;
+  border: 1px solid #d8d4c2;
+  border-radius: 18px;
+  padding: 8px 13px;
+}
+.operacoes-academicas button {
+  background: #274036;
+  color: #faf9f2;
+  cursor: pointer;
+}
+.operacoes-academicas button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.operacoes-academicas input,
+.operacoes-academicas select {
+  background: #faf9f2;
+  color: #153532;
+}
+.operacoes-academicas > div > div {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

@@ -8,7 +8,11 @@ import CardEstatisticas from "../../components/Acolhimento/CardEstatisticas/Card
 import ChatDenuncia from "../../components/Acolhimento/ChatDenuncia/ChatDenuncia.jsx";
 import TituloSecao from "../../components/Gerais/Cabecalho/TituloSecao/TituloSecao.jsx";
 import Abas, { ConteudoAba } from "../../components/Gerais/Abas/Abas.jsx";
-import { obterDenuncias, marcarDenunciaVista } from "../../js/Rotas_ACOLHIMENTO/rotas_ACOLHIMENTO.js";
+import {
+  obterDenuncias,
+  marcarDenunciaVista,
+  atualizarMensagens,
+} from "../../js/Rotas_ACOLHIMENTO/rotas_ACOLHIMENTO.js";
 import iconeDenuncia from "../../img/icones/Acolhimento/denuncia.png";
 import iconeRedesApoio from "../../img/icones/Acolhimento/redesApoio.png";
 import "./Denuncias.css";
@@ -34,7 +38,7 @@ function Acolhimento() {
 
   const [parametros] = useSearchParams();
   const [visao, definirVisao] = useState(
-    parametros.get("aba") === "redesApoio" ? "redesApoio" : "denuncias"
+    parametros.get("aba") === "redesApoio" ? "redesApoio" : "denuncias",
   );
   const [buscaTexto, definirBuscaTexto] = useState("");
   const [selecionada, definirSelecionada] = useState(null);
@@ -45,7 +49,17 @@ function Acolhimento() {
   const denuncia =
     denuncias.find((item) => item.id === selecionada) ?? denuncias[0];
 
-  useEffect(()=>{if(visao==="denuncias"&&denuncia?.id!=null)marcarDenunciaVista(denuncia.id);},[visao,denuncia?.id,denuncia?.mensagens]);
+  useEffect(() => {
+    if (visao !== "denuncias" || denuncia?.id == null) return;
+    marcarDenunciaVista(denuncia.id).catch((e) => window.alert(e.message));
+    if (!chatAberto) return;
+    atualizarMensagens(denuncia.id).catch((e) => window.alert(e.message));
+    const t = setInterval(
+      () => atualizarMensagens(denuncia.id).catch(() => {}),
+      10000,
+    );
+    return () => clearInterval(t);
+  }, [visao, denuncia?.id, chatAberto]);
 
   function aoMudarAba(valor) {
     definirVisao(valor);

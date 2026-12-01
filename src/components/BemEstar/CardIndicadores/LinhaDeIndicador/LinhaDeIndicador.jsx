@@ -1,7 +1,15 @@
 import { IconeSetaVariacao } from "../../../Gerais/Icone/Icone.jsx";
 import "./LinhaDeIndicador.css";
 
-function LinhaDeIndicador({ icone, titulo, descricao, valor, variacao, sentido, tom }) {
+function LinhaDeIndicador({
+  icone,
+  titulo,
+  descricao,
+  valor,
+  variacao,
+  sentido,
+  tom,
+}) {
   return (
     <div className="bloom-linha-indicador">
       <span className="bloom-linha-indicador-icone">{icone}</span>
@@ -12,11 +20,13 @@ function LinhaDeIndicador({ icone, titulo, descricao, valor, variacao, sentido, 
       </div>
 
       <div className="bloom-linha-indicador-valor">
-        <strong>{valor}</strong>
-        <span className={`bloom-linha-indicador-variacao tom-${tom}`}>
-          <IconeSetaVariacao sentido={sentido} />
-          {variacao}
-        </span>
+        <strong>{valor ?? "—"}</strong>
+        {variacao && (
+          <span className={`bloom-linha-indicador-variacao tom-${tom}`}>
+            <IconeSetaVariacao sentido={sentido} />
+            {variacao}
+          </span>
+        )}
       </div>
     </div>
   );

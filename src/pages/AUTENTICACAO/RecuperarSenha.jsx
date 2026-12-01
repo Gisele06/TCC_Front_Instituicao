@@ -172,7 +172,6 @@ function RecuperarSenha({ aoVoltar }) {
   const [senha, definirSenha] = useState("");
   const [confirmarSenha, definirConfirmarSenha] = useState("");
   const [erro, definirErro] = useState("");
-  const [codigoDemo, definirCodigoDemo] = useState("");
   const [codigo, definirCodigo] = useState("");
 
   function irParaEtapa(novaEtapa) {
@@ -197,10 +196,9 @@ function RecuperarSenha({ aoVoltar }) {
       try {
         const resultado = await iniciarRecuperacao(email);
         if (!resultado) {
-          definirErro("Conta local não encontrada.");
+          definirErro("Não foi possível iniciar a recuperação.");
           return;
         }
-        definirCodigoDemo(resultado);
         definirCodigo("");
       } catch (e) {
         definirErro(e.message);
@@ -358,16 +356,35 @@ function RecuperarSenha({ aoVoltar }) {
                   {etapa === 2 && (
                     <>
                       <p>
-                        Simulação local, sem envio de e-mail. Código de teste:{" "}
-                        {codigoDemo}
+                        Informe o código de quatro dígitos enviado ao e-mail.
                       </p>
                       <Input
                         tipo="texto"
-                        rotulo="Código de teste"
+                        rotulo="Código de recuperação"
+                        comprimentoMaximo={4}
                         valor={codigo}
-                        aoAlterar={(e) => definirCodigo(e.target.value)}
+                        aoAlterar={(e) =>
+                          definirCodigo(
+                            e.target.value.replace(/\D/g, "").slice(0, 4),
+                          )
+                        }
                         obrigatorio
                       />
+                      <button
+                        type="button"
+                        className="rec-email-alterar"
+                        onClick={async () => {
+                          try {
+                            await iniciarRecuperacao(email);
+                            definirCodigo("");
+                            definirErro("");
+                          } catch (e) {
+                            definirErro(e.message);
+                          }
+                        }}
+                      >
+                        Reenviar código
+                      </button>
                       <div className="rec-email-resumo">
                         <span className="rec-email-resumo-info">
                           <span className="rec-email-resumo-rotulo">Conta</span>

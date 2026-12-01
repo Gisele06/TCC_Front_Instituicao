@@ -90,9 +90,9 @@ function CardListaEventos({
   const itensAbas = useMemo(
     () =>
       categorias.map((cat) =>
-        typeof cat === "string" ? { valor: cat, rotulo: cat } : cat
+        typeof cat === "string" ? { valor: cat, rotulo: cat } : cat,
       ),
-    [categorias]
+    [categorias],
   );
 
   const hojeISO = new Date().toLocaleDateString("sv-SE");
@@ -113,7 +113,7 @@ function CardListaEventos({
       if (!termo) return true;
 
       return normalizarTexto(
-        `${item.titulo} ${item.descricao} ${item.local} ${item.categoria}`
+        `${item.titulo} ${item.descricao} ${item.local} ${item.categoria}`,
       ).includes(termo);
     });
   }, [eventosDeExemplo, categoriaAtiva, busca]);

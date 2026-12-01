@@ -19,6 +19,7 @@ import {
   cadastrarFuncionario,
   atualizarFuncionario,
   excluirFuncionario,
+  redefinirSenhaFuncionario,
 } from "../../js/Rotas_ACADEMICO/funcionarios.js";
 import {
   filtrarItens,
@@ -42,6 +43,8 @@ import {
   atualizarCurso,
   excluirCurso,
 } from "../../js/Rotas_ACADEMICO/rotas_ACADEMICO.js";
+
+import OperacoesInstitucionais from "./OperacoesInstitucionais.jsx";
 import "./Salas.css";
 
 function IconeAbaSalas() {
@@ -144,9 +147,7 @@ function Salas() {
   const [editor, definirEditor] = useState(
     parametros.get("novo") === "turmas" ? { secao: "turmas" } : null,
   );
-  const [funcionarios, definirFuncionarios] = useState(() =>
-    obterFuncionarios(),
-  );
+  const funcionarios = obterFuncionarios();
 
   const salas = obterSalasIniciais();
   const turmas = obterTurmasIniciais();
@@ -227,108 +228,94 @@ function Salas() {
     definirBusca("");
   }
 
+  const executar = async (acao, fechar = false) => {
+    try {
+      await acao();
+      if (fechar) definirEditor(null);
+    } catch (e) {
+      window.alert(e.message);
+    }
+  };
   function salvarSala(sala) {
-    try {
-      if (salas.some((item) => item.id === sala.id)) {
-        atualizarSala(sala.id, sala);
-      } else {
-        cadastrarSala(sala);
-      }
-      definirEditor(null);
-    } catch (e) {
-      window.alert(e.message);
-    }
+    return executar(
+      () =>
+        salas.some((item) => item.id === sala.id)
+          ? atualizarSala(sala.id, sala)
+          : cadastrarSala(sala),
+      true,
+    );
   }
-
-  function salvarTurma(turma) {
-    try {
-      if (turmas.some((item) => item.id === turma.id)) {
-        atualizarTurma(turma.id, turma);
-      } else {
-        cadastrarTurma(turma);
-      }
-      definirEditor(null);
-    } catch (e) {
-      window.alert(e.message);
-    }
-  }
-
-  function salvarMateria(materia) {
-    try {
-      if (materias.some((item) => item.id === materia.id)) {
-        atualizarMateria(materia.id, materia);
-      } else {
-        cadastrarMateria(materia);
-      }
-      definirEditor(null);
-    } catch (e) {
-      window.alert(e.message);
-    }
-  }
-
-  function salvarCurso(curso) {
-    try {
-      if (curso.id && cursos.some((item) => item.id === curso.id)) {
-        atualizarCurso(curso.id, { nome: curso.nome });
-      } else {
-        cadastrarCurso({ nome: curso.nome });
-      }
-      definirEditor(null);
-    } catch (e) {
-      window.alert(e.message);
-    }
-  }
-
-  function salvarFuncionario(dados) {
-    const proximaLista = dados.id
-      ? atualizarFuncionario(dados.id, dados)
-      : cadastrarFuncionario(dados);
-    definirFuncionarios(proximaLista);
-    definirEditor(null);
-  }
-
   function alternarStatusSala(id) {
     const alvo = salas.find((item) => item.id === id);
-    if (!alvo) return;
-    atualizarSala(id, { ativa: !alvo.ativa });
+    if (alvo) return executar(() => atualizarSala(id, { ativa: !alvo.ativa }));
   }
-
+  function salvarTurma(turma) {
+    return executar(
+      () =>
+        turmas.some((item) => item.id === turma.id)
+          ? atualizarTurma(turma.id, turma)
+          : cadastrarTurma(turma),
+      true,
+    );
+  }
   function alternarStatusTurma(id) {
     const alvo = turmas.find((item) => item.id === id);
-    if (!alvo) return;
-    atualizarTurma(id, { ativa: !alvo.ativa });
+    if (alvo) return executar(() => atualizarTurma(id, { ativa: !alvo.ativa }));
   }
-
+  function salvarMateria(materia) {
+    return executar(
+      () =>
+        materias.some((item) => item.id === materia.id)
+          ? atualizarMateria(materia.id, materia)
+          : cadastrarMateria(materia),
+      true,
+    );
+  }
   function alternarStatusMateria(id) {
     const alvo = materias.find((item) => item.id === id);
-    if (!alvo) return;
-    atualizarMateria(id, { ativa: !alvo.ativa });
+    if (alvo)
+      return executar(() => atualizarMateria(id, { ativa: !alvo.ativa }));
   }
-
+  function salvarCurso(curso) {
+    return executar(
+      () =>
+        cursos.some((item) => item.id === curso.id)
+          ? atualizarCurso(curso.id, curso)
+          : cadastrarCurso(curso),
+      true,
+    );
+  }
+  function salvarFuncionario(dados) {
+    return executar(
+      () =>
+        funcionarios.some((item) => item.id === dados.id)
+          ? atualizarFuncionario(dados.id, dados)
+          : cadastrarFuncionario(dados),
+      true,
+    );
+  }
   function alternarStatusFuncionario(id) {
     const alvo = funcionarios.find((item) => item.id === id);
-    if (!alvo) return;
-    definirFuncionarios(atualizarFuncionario(id, { ativa: !alvo.ativa }));
+    if (alvo)
+      return executar(() => atualizarFuncionario(id, { ativa: !alvo.ativa }));
   }
-
   function removerFuncionario(id) {
-    if (!window.confirm("Excluir este funcionário definitivamente?")) return;
-    definirFuncionarios(excluirFuncionario(id));
-    definirEditor(null);
+    if (window.confirm("Desvincular este funcionário?"))
+      return executar(() => excluirFuncionario(id), true);
   }
-
   function excluirRegistro(id) {
-    if (!window.confirm("Excluir este registro definitivamente?")) return;
-    try {
-      if (secao === "salas") excluirSala(id);
-      else if (secao === "turmas") excluirTurma(id);
-      else if (secao === "materias") excluirMateria(id);
-      else if (secao === "cursos") excluirCurso(id);
-      else definirFuncionarios(excluirFuncionario(id));
-      definirEditor(null);
-    } catch (e) {
-      window.alert(e.message);
-    }
+    if (window.confirm("Excluir este registro?"))
+      return executar(
+        () =>
+          ({
+            salas: excluirSala,
+            turmas: excluirTurma,
+            materias: excluirMateria,
+            cursos: excluirCurso,
+            funcionarios: excluirFuncionario,
+          })[secao](id),
+        true,
+      );
   }
 
   const quantidadeTotal =
@@ -463,6 +450,11 @@ function Salas() {
 
             <ConteudoAba chave={secao} className="academico-secao-conteudo">
               <div className="academico-secao-bloco">
+                <OperacoesInstitucionais
+                  secao={secao}
+                  salas={salas}
+                  turmas={turmas}
+                />
                 <section
                   className="academico-resumos"
                   aria-label={`Resumo de ${rotuloPlural}`}
@@ -538,6 +530,7 @@ function Salas() {
                       definirBusca={definirBusca}
                       definirEditor={definirEditor}
                       alternarStatusFuncionario={alternarStatusFuncionario}
+                      aoRedefinirSenha={(f) => redefinirSenhaFuncionario(f.id)}
                     />
                   ) : secao === "cursos" ? (
                     <CardCursos

@@ -1,3 +1,4 @@
+import { catalogo } from "../../../js/integracao/dados.js";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { obterCursosDisponiveis } from "../../../js/Rotas_ACADEMICO/rotas_ACADEMICO.js";
@@ -68,6 +69,7 @@ function EditorTurma({
   const [status, definirStatus] = useState(
     existente?.ativa === false ? "inativa" : "ativa",
   );
+  const [turnoId, definirTurnoId] = useState(existente?.turnoId || "");
   const [cursoId, definirCursoId] = useState(existente?.cursoId || "");
   const [descricao, definirDescricao] = useState(existente?.descricao ?? "");
   const [inicio, definirInicio] = useState(existente?.inicio ?? "");
@@ -177,7 +179,7 @@ function EditorTurma({
     evento.preventDefault();
     definirErro("");
 
-    if (!nome.trim()) {
+    if (!nome.trim() || !cursoId || !turnoId) {
       definirErro("Informe o nome da turma.");
       return;
     }
@@ -227,6 +229,7 @@ function EditorTurma({
       inicio,
       fim,
       cursoId,
+      turnoId,
       intervalos,
       horarios,
     });
@@ -272,19 +275,19 @@ function EditorTurma({
 
               <div className="academico-campo">
                 <span>
-                  Curso <small>(opcional)</small>
+                  Curso <em>•</em>
                 </span>
                 <Input
                   id="turma-curso"
                   tipo="selecao"
                   nome="cursoId"
                   rotulo="Curso da turma"
-                  placeholder="Sem curso"
+                  placeholder="Selecione o curso"
                   valor={cursoId}
                   aoAlterar={(e) => definirCursoId(e.target.value)}
                   classeCampo="academico-popover"
                 >
-                  <option value="">Sem curso</option>
+                  <option value="">Selecione</option>
                   {cursosDisponiveis.map((curso) => (
                     <option key={curso.id} value={curso.id}>
                       {curso.nome}
@@ -310,6 +313,24 @@ function EditorTurma({
               </div>
             </div>
 
+            <label className="academico-campo">
+              <span>
+                Turno <em>•</em>
+              </span>
+              <Input
+                tipo="selecao"
+                nome="turnoId"
+                valor={turnoId}
+                aoAlterar={(e) => definirTurnoId(e.target.value)}
+              >
+                <option value="">Selecione</option>
+                {catalogo("turnos").map((t) => (
+                  <option key={t.id} value={String(t.id)}>
+                    {t.nome || t.turno}
+                  </option>
+                ))}
+              </Input>
+            </label>
             <label className="academico-campo turma-campo-descricao">
               <span>
                 Descrição <small>(opcional)</small>

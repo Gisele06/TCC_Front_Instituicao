@@ -69,7 +69,9 @@
   font-size: 15px;
 }
 
-.comunicados-pequeno-calendario .bloom-pequeno-calendario-eventos-cabecalho span {
+.comunicados-pequeno-calendario
+  .bloom-pequeno-calendario-eventos-cabecalho
+  span {
   font-size: 11px;
 }
 
@@ -96,7 +98,9 @@
   font-size: 13px;
 }
 
-.comunicados-pequeno-calendario .bloom-pequeno-calendario-evento-corpo > span:first-child {
+.comunicados-pequeno-calendario
+  .bloom-pequeno-calendario-evento-corpo
+  > span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -123,7 +127,9 @@
   font-size: 11px;
 }
 
-.comunicados-pequeno-calendario .bloom-pequeno-calendario-evento > .icone-espaco {
+.comunicados-pequeno-calendario
+  .bloom-pequeno-calendario-evento
+  > .icone-espaco {
   width: 12px !important;
   height: 14px !important;
   align-self: center;

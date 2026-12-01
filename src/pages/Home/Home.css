@@ -36,7 +36,9 @@
   display: grid;
   min-height: 0;
   flex: 1;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) var(--largura-cartoes-da-direita);
+  grid-template-columns: repeat(3, minmax(0, 1fr)) var(
+      --largura-cartoes-da-direita
+    );
   gap: clamp(14px, 1.4vw, 22px);
 }
 

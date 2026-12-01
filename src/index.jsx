@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useSyncExternalStore } from "react";
+import { StrictMode, useEffect, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
@@ -31,7 +31,13 @@ import {
   obterUsuarioLogado,
   sairDaConta,
 } from "./js/Rotas_LOGIN/rotas_LOGIN.js";
-import { escutarDadosOffline, obterVersao } from "./js/_cache/storage.js";
+import {
+  escutar as escutarDadosOffline,
+  obterVersao,
+  atualizarTudo,
+} from "./js/integracao/dados.js";
+import { temSessao, restaurarSessao } from "./js/integracao/api.js";
+let restauracao;
 
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const ROTAS_AUTENTICACAO = ["/login", "/cadastro", "/recuperar-senha"];
@@ -42,6 +48,22 @@ function RotaProtegida({ logado }) {
 
 function Aplicativo() {
   useSyncExternalStore(escutarDadosOffline, obterVersao);
+  const [restaurando, definirRestaurando] = useState(
+    temSessao() && !obterUsuarioLogado(),
+  );
+  useEffect(() => {
+    if (!restaurando) return;
+    let ativo = true;
+    restauracao ||= restaurarSessao()
+      .then((u) => u && atualizarTudo())
+      .catch((e) => window.alert(e.message));
+    restauracao.finally(() => {
+      if (ativo) definirRestaurando(false);
+    });
+    return () => {
+      ativo = false;
+    };
+  }, [restaurando]);
   const usuario = obterUsuarioLogado();
   const logado = !!usuario;
   const navigate = useNavigate();
@@ -66,6 +88,7 @@ function Aplicativo() {
     return () => window.removeEventListener("keydown", aoPressionarAtalho);
   }, [navigate]);
 
+  if (restaurando) return <p role="status">Carregando sessão...</p>;
   const navegarPara = (pagina) =>
     navigate(pagina === "inicio" ? "/home" : `/${pagina}`);
   const voltarLogin = () => navigate("/login");

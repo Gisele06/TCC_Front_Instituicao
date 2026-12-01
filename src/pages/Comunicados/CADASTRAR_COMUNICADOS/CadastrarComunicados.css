@@ -207,7 +207,9 @@
   -webkit-text-stroke: 0.35px #153532;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .cadastrar-comunicados-input {
@@ -426,7 +428,9 @@
   font-size: 16px;
   font-weight: normal;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease;
 }
 
 .cadastrar-comunicados-cancelar {
@@ -478,4 +482,69 @@
   .cadastrar-comunicados-lateral {
     min-height: 360px;
   }
+}
+/* Controles de interação: mesma paleta e linguagem dos toggles de eventos. */
+.cadastrar-comunicados-permissoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 24px;
+  border: 1px solid #d8d5c5;
+  border-radius: 22px;
+  background: #f7f6ee;
+  color: #153532;
+  margin: 12px 0;
+}
+.cadastrar-comunicados-permissoes h3 {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 1rem;
+}
+.comunicado-permissao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  border: 1px solid #d8d5c5;
+  border-radius: 999px;
+  background: #faf9f2;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.comunicado-permissao:focus-visible {
+  outline: 2px solid #274036;
+  outline-offset: 3px;
+}
+.comunicado-permissao:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.comunicado-permissao-trilho {
+  display: inline-flex;
+  align-items: center;
+  width: 40px;
+  height: 22px;
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #d2d0c2;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+.comunicado-permissao-trilho > span {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #faf9f2;
+  box-shadow: 0 1px 3px #15353238;
+  transition: transform 0.2s;
+}
+.comunicado-permissao[aria-checked="true"] .comunicado-permissao-trilho {
+  background: #274036;
+}
+.comunicado-permissao[aria-checked="true"] .comunicado-permissao-trilho > span {
+  transform: translateX(18px);
 }

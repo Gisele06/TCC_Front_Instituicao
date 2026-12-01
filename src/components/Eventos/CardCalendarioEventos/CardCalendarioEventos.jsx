@@ -93,7 +93,10 @@ function CardCalendarioEventos({
   }
 
   return (
-    <aside className="eventos-calendario-painel" aria-label="Calendário de eventos">
+    <aside
+      className="eventos-calendario-painel"
+      aria-label="Calendário de eventos"
+    >
       <header className="eventos-cal-topo">
         <img src={iconeCalendarioEscuro} alt="" />
         <h2>Calendário</h2>
@@ -107,7 +110,14 @@ function CardCalendarioEventos({
             aria-label="Mês anterior"
             onClick={voltarMes}
           >
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M10 3.5L5.5 8L10 12.5" />
             </svg>
           </button>
@@ -122,7 +132,14 @@ function CardCalendarioEventos({
             aria-label="Próximo mês"
             onClick={avancarMes}
           >
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M6 3.5L10.5 8L6 12.5" />
             </svg>
           </button>
@@ -140,11 +157,7 @@ function CardCalendarioEventos({
           <motion.div
             key={chaveMes}
             className="eventos-cal-grade"
-            initial={
-              reduzirMovimento
-                ? false
-                : { opacity: 0, x: direcao * 14 }
-            }
+            initial={reduzirMovimento ? false : { opacity: 0, x: direcao * 14 }}
             animate={{
               opacity: 1,
               x: 0,
@@ -189,7 +202,10 @@ function CardCalendarioEventos({
                     {String(celula.dia).padStart(2, "0")}
                   </span>
                   {temEvento && (
-                    <span className="eventos-cal-dia-ponto" aria-hidden="true" />
+                    <span
+                      className="eventos-cal-dia-ponto"
+                      aria-hidden="true"
+                    />
                   )}
                 </button>
               );

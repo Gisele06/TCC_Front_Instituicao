@@ -14,7 +14,7 @@ function CardListaDenuncias({
   const filtradas = denuncias.filter((item) =>
     `${item.id} ${item.categoria} ${item.resumo}`
       .toLowerCase()
-      .includes(buscaTexto.trim().toLowerCase())
+      .includes(buscaTexto.trim().toLowerCase()),
   );
 
   return (

@@ -30,13 +30,19 @@ function CardFuncionarios({
 }) {
   const [reenviadoId, definirReenviadoId] = useState(null);
 
-  function lidarRedefinirSenha(funcionario) {
+  async function lidarRedefinirSenha(funcionario) {
     const confirmado = window.confirm(
       `Enviar link de redefinição de senha para ${funcionario.email}?`,
     );
     if (!confirmado) return;
 
-    aoRedefinirSenha?.(funcionario);
+    try {
+      if (!aoRedefinirSenha) throw new Error("Serviço indisponível.");
+      await aoRedefinirSenha(funcionario);
+    } catch (e) {
+      window.alert(e.message);
+      return;
+    }
     definirReenviadoId(funcionario.id);
     setTimeout(() => {
       definirReenviadoId((atual) => (atual === funcionario.id ? null : atual));

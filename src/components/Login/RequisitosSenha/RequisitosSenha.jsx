@@ -22,7 +22,11 @@ function RequisitosSenha({ senha }) {
     <ul className="acesso-requisitos" aria-label="Requisitos da senha">
       {requisitos.map(({ texto, atendido }) => (
         <li
-          className={atendido ? "acesso-requisito acesso-requisito-atendido" : "acesso-requisito"}
+          className={
+            atendido
+              ? "acesso-requisito acesso-requisito-atendido"
+              : "acesso-requisito"
+          }
           key={texto}
         >
           <span className="acesso-requisito-marcador" aria-hidden="true">

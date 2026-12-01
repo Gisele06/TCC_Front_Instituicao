@@ -89,7 +89,8 @@
 .bloom-grafico-eixo-x {
   display: flex;
   justify-content: space-between;
-  padding: 0 var(--grafico-recuo-direito) 0 calc((var(--grafico-largura-y) + var(--grafico-folga-y)) * var(--un));
+  padding: 0 var(--grafico-recuo-direito) 0
+    calc((var(--grafico-largura-y) + var(--grafico-folga-y)) * var(--un));
   font-size: calc(var(--grafico-fonte) * var(--un));
   font-weight: 700;
   line-height: 1;

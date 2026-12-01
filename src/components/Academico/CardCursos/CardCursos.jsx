@@ -91,9 +91,8 @@ function CardCursos({
                   <span className="academico-item-informacoes">
                     <strong>{curso.nome}</strong>
                     <span>
-                      {qtdMaterias}{" "}
-                      {qtdMaterias === 1 ? "matéria" : "matérias"} · {qtdTurmas}{" "}
-                      {qtdTurmas === 1 ? "turma" : "turmas"}
+                      {qtdMaterias} {qtdMaterias === 1 ? "matéria" : "matérias"}{" "}
+                      · {qtdTurmas} {qtdTurmas === 1 ? "turma" : "turmas"}
                     </span>
                   </span>
                 </button>

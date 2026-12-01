@@ -1,18 +1,29 @@
 import "./BarraSegmentada.css";
 
 function BarraSegmentada({ segmentos, className = "" }) {
-  const larguras = segmentos.map((segmento) => segmento.largura ?? segmento.valor);
+  const larguras = segmentos.map(
+    (segmento) => segmento.largura ?? segmento.valor,
+  );
   const total = larguras.reduce((soma, largura) => soma + largura, 0) || 1;
   let acumulado = 0;
 
   return (
     <div className={"bloom-barra-segmentada " + className}>
-      <div className="bloom-barra-segmentada-trilho" role="img" aria-label="Distribuição">
+      <div
+        className="bloom-barra-segmentada-trilho"
+        role="img"
+        aria-label="Distribuição"
+      >
         {segmentos.map((segmento, indice) => {
+          const largura = larguras[indice];
+          if (!largura || largura <= 0) return null;
+
           const inicio = (acumulado / total) * 100;
-          const parte = (larguras[indice] / total) * 100;
-          acumulado += larguras[indice];
-          const ultimo = indice === segmentos.length - 1;
+          const parte = (largura / total) * 100;
+          acumulado += largura;
+          const temProximoVisivel = larguras
+            .slice(indice + 1)
+            .some((v) => v > 0);
 
           return (
             <span
@@ -20,8 +31,9 @@ function BarraSegmentada({ segmentos, className = "" }) {
               className="bloom-barra-segmentada-parte"
               style={{
                 left: `${inicio}%`,
-                // Cada parte entra por baixo da próxima, e a ponta arredondada dela aparece por cima.
-                width: ultimo ? `${parte}%` : `calc(${parte}% + var(--barra-arredondamento) * var(--un))`,
+                width: temProximoVisivel
+                  ? `calc(${parte}% + var(--barra-arredondamento) * var(--un))`
+                  : `${parte}%`,
                 background: segmento.cor,
                 zIndex: segmentos.length - indice,
               }}

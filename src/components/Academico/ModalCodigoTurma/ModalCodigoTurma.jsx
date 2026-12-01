@@ -129,9 +129,20 @@ function ModalCodigoTurma({ turma, aoFechar }) {
       definirCopiado(false);
       return;
     }
-    definirConvite(obterOuCriarConviteDaTurma(turma.id));
+    let ativo = true;
+    definirConvite(null);
+    obterOuCriarConviteDaTurma(turma.id)
+      .then((v) => {
+        if (ativo) definirConvite(v);
+      })
+      .catch((e) => {
+        if (ativo) window.alert(e.message);
+      });
     definirAgora(Date.now());
     definirCopiado(false);
+    return () => {
+      ativo = false;
+    };
   }, [turma?.id]);
 
   useEffect(() => {
@@ -166,13 +177,17 @@ function ModalCodigoTurma({ turma, aoFechar }) {
     Math.max(0, (restanteMs / DURACAO_CONVITE_MS) * 100),
   );
 
-  const [parte1 = "----", parte2 = "----"] = String(
-    convite?.codigo || "-----",
-  ).split("-");
+  const parte1 = convite?.codigo?.slice(0, 3) || "---",
+    parte2 = convite?.codigo?.slice(3) || "---";
 
-  function gerarNovo() {
+  async function gerarNovo() {
     if (!turma) return;
-    definirConvite(criarNovoConviteDaTurma(turma.id));
+    try {
+      definirConvite(await criarNovoConviteDaTurma(turma.id));
+    } catch (e) {
+      window.alert(e.message);
+      return;
+    }
     definirAgora(Date.now());
     definirCopiado(false);
   }

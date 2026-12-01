@@ -98,7 +98,14 @@ function CardCalendarioComunicados({
             aria-label="Mês anterior"
             onClick={voltarMes}
           >
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M10 3.5L5.5 8L10 12.5" />
             </svg>
           </button>
@@ -113,7 +120,14 @@ function CardCalendarioComunicados({
             aria-label="Próximo mês"
             onClick={avancarMes}
           >
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M6 3.5L10.5 8L6 12.5" />
             </svg>
           </button>
@@ -131,9 +145,7 @@ function CardCalendarioComunicados({
           <motion.div
             key={chaveMes}
             className="eventos-cal-grade"
-            initial={
-              reduzirMovimento ? false : { opacity: 0, x: direcao * 14 }
-            }
+            initial={reduzirMovimento ? false : { opacity: 0, x: direcao * 14 }}
             animate={{
               opacity: 1,
               x: 0,
@@ -179,7 +191,10 @@ function CardCalendarioComunicados({
                     {String(celula.dia).padStart(2, "0")}
                   </span>
                   {temComunicado && (
-                    <span className="eventos-cal-dia-ponto" aria-hidden="true" />
+                    <span
+                      className="eventos-cal-dia-ponto"
+                      aria-hidden="true"
+                    />
                   )}
                 </button>
               );

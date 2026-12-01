@@ -1,3 +1,8 @@
+import {
+  consultarInteracoes,
+  responderInteracao,
+  excluirInteracao,
+} from "../../../js/integracao/feed.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, useParams, useNavigate } from "react-router-dom";
 import {
@@ -277,14 +282,22 @@ function CadastrarEvento({ aoVoltar }) {
     formatarNumeroMoeda(existente?.valor),
   );
   const [permitirPerguntas, definirPermitirPerguntas] = useState(
-    existente?.permitirPerguntas ?? true,
+    obterComunicadosDeExemplo().find(
+      (x) => String(x.eventoId) === String(existente?.id),
+    )?.permitirPerguntas ??
+      existente?.permitirPerguntas ??
+      true,
   );
   const [perguntas, definirPerguntas] = useState(() => {
     if (Array.isArray(existente?.perguntas)) return existente.perguntas;
     return [];
   });
   const [permitirComentarios, definirPermitirComentarios] = useState(
-    existente?.permitirComentarios ?? true,
+    obterComunicadosDeExemplo().find(
+      (x) => String(x.eventoId) === String(existente?.id),
+    )?.permitirComentarios ??
+      existente?.permitirComentarios ??
+      true,
   );
   const [comentarios, definirComentarios] = useState(() => {
     if (Array.isArray(existente?.comentarios)) return existente.comentarios;
@@ -302,18 +315,33 @@ function CadastrarEvento({ aoVoltar }) {
     );
   });
   const [avisoReenvio, definirAvisoReenvio] = useState("");
+  const atualizarInteracoes = async () => {
+    if (!comunicadoVinculado?.id) return;
+    const d = await consultarInteracoes(comunicadoVinculado.id);
+    definirComentarios(d.comentarios);
+    definirPerguntas(d.perguntas);
+  };
   useEffect(() => {
-    if (!id) return;
-    const atualizar = () => {
-      const atual = obterEvento(id);
-      if (atual) {
-        definirComentarios(atual.comentarios || []);
-        definirPerguntas(atual.perguntas || []);
-      }
+    if (!comunicadoVinculado?.id) return;
+    let ativo = true;
+    const carregar = () =>
+      consultarInteracoes(comunicadoVinculado.id)
+        .then((d) => {
+          if (ativo) {
+            definirComentarios(d.comentarios);
+            definirPerguntas(d.perguntas);
+          }
+        })
+        .catch((e) => {
+          if (ativo) definirErro(e.message);
+        });
+    carregar();
+    const t = setInterval(carregar, 15000);
+    return () => {
+      ativo = false;
+      clearInterval(t);
     };
-    window.addEventListener("storage", atualizar);
-    return () => window.removeEventListener("storage", atualizar);
-  }, [id]);
+  }, [comunicadoVinculado?.id]);
 
   function editarComunicadoVinculado() {
     if (!comunicadoVinculado) return;
@@ -324,15 +352,15 @@ function CadastrarEvento({ aoVoltar }) {
     );
   }
 
-  function reenviarComunicadoVinculado() {
+  async function reenviarComunicadoVinculado() {
     if (!comunicadoVinculado) return;
     try {
       const agora = new Date().toISOString();
-      atualizarComunicado(comunicadoVinculado.id, { reenviadoEm: agora });
+      await atualizarComunicado(comunicadoVinculado.id, { reenviadoEm: agora });
       definirComunicadoVinculado((atual) =>
         atual ? { ...atual, reenviadoEm: agora } : atual,
       );
-      definirAvisoReenvio("Reenvio registrado agora.");
+      definirAvisoReenvio("Registro local; a API não oferece reenvio.");
       setTimeout(() => definirAvisoReenvio(""), 3500);
     } catch (e) {
       definirErro(e.message || "Não foi possível reenviar o comunicado.");
@@ -344,7 +372,6 @@ function CadastrarEvento({ aoVoltar }) {
       ...obterSalasIniciais()
         .filter((s) => s.ativa !== false)
         .map((s) => s.nome),
-      ...LOCAIS_PADRAO,
     ]);
     locaisSelecionados.forEach((item) => conjunto.add(item));
     return Array.from(conjunto);
@@ -382,15 +409,6 @@ function CadastrarEvento({ aoVoltar }) {
     else navegar("/eventos");
   }
 
-  function persistirParcial(parcial) {
-    if (!existente) return;
-    try {
-      atualizarEvento(id, parcial);
-    } catch {
-      // Será persistido ao clicar em Salvar
-    }
-  }
-
   async function selecionarArquivo(e) {
     const arquivo = e.target.files?.[0];
     if (!arquivo) return;
@@ -403,60 +421,42 @@ function CadastrarEvento({ aoVoltar }) {
     e.target.value = "";
   }
 
-  function alternarRespondida(perguntaId) {
-    const atualizadas = perguntas.map((item) =>
-      item.id === perguntaId ? { ...item, respondida: !item.respondida } : item,
-    );
-    definirPerguntas(atualizadas);
-    persistirParcial({ perguntas: atualizadas });
+  async function acaoFeed(fn) {
+    if (!comunicadoVinculado?.id) {
+      definirErro("Crie o comunicado vinculado para habilitar as interações.");
+      return;
+    }
+    try {
+      await fn(comunicadoVinculado.id);
+      await atualizarInteracoes();
+    } catch (e) {
+      definirErro(e.message);
+      window.alert(e.message);
+    }
+  }
+  function alternarRespondida(i) {
+    if (perguntas.find((p) => p.id === i)?.respondida) return;
+    const texto = window.prompt("Resposta institucional à pergunta:");
+    if (texto?.trim())
+      return acaoFeed((id) => responderInteracao(id, i, texto.trim()));
+  }
+  function removerPergunta(i) {
+    if (window.confirm("Remover pergunta?"))
+      return acaoFeed((id) => excluirInteracao(id, i));
+  }
+  function responderComentario(i, texto) {
+    return acaoFeed((id) => responderInteracao(id, i, texto));
+  }
+  function removerComentario(i) {
+    if (window.confirm("Remover comentário?"))
+      return acaoFeed((id) => excluirInteracao(id, i));
+  }
+  function removerRespostaComentario(i, r) {
+    if (window.confirm("Remover resposta?"))
+      return acaoFeed((id) => excluirInteracao(id, r));
   }
 
-  function removerPergunta(perguntaId) {
-    if (!window.confirm("Remover esta pergunta do evento?")) return;
-    const atualizadas = perguntas.filter((item) => item.id !== perguntaId);
-    definirPerguntas(atualizadas);
-    persistirParcial({ perguntas: atualizadas });
-  }
-
-  function responderComentario(comentarioId, texto) {
-    const novaResposta = {
-      id: `resp-${Date.now()}`,
-      autor: "Coordenação",
-      data: formatarDataAgora(),
-      texto,
-    };
-    const atualizados = comentarios.map((item) =>
-      item.id === comentarioId
-        ? { ...item, respostas: [...(item.respostas || []), novaResposta] }
-        : item,
-    );
-    definirComentarios(atualizados);
-    persistirParcial({ comentarios: atualizados });
-  }
-
-  function removerComentario(comentarioId) {
-    if (!window.confirm("Remover este comentário da publicação?")) return;
-    const atualizados = comentarios.filter((item) => item.id !== comentarioId);
-    definirComentarios(atualizados);
-    persistirParcial({ comentarios: atualizados });
-  }
-
-  function removerRespostaComentario(comentarioId, respostaId) {
-    const atualizados = comentarios.map((item) =>
-      item.id === comentarioId
-        ? {
-            ...item,
-            respostas: (item.respostas || []).filter(
-              (resp) => resp.id !== respostaId,
-            ),
-          }
-        : item,
-    );
-    definirComentarios(atualizados);
-    persistirParcial({ comentarios: atualizados });
-  }
-
-  function salvarEvento(evento) {
+  async function salvarEvento(evento) {
     evento.preventDefault();
     definirErro("");
 
@@ -466,7 +466,8 @@ function CadastrarEvento({ aoVoltar }) {
       !descricao.trim() ||
       !data ||
       !horaInicio ||
-      !horaFim
+      !horaFim ||
+      !imagem
     ) {
       definirAbaAtiva("informacoes");
       definirErro("Preencha todos os campos obrigatórios.");
@@ -506,7 +507,11 @@ function CadastrarEvento({ aoVoltar }) {
       horaInicio,
       horaFim,
       recorrencia,
-      turmas: turmaSelecionada || "Todas as salas",
+      turmas: turmaSelecionada || "Todas as turmas",
+      turmasIds:
+        turmaSelecionada === existente?.turmas
+          ? existente?.turmasIds
+          : undefined,
       local: locaisSelecionados.join(", "),
       gratuito: ehGratuito,
       valor: valorNumerico,
@@ -522,9 +527,24 @@ function CadastrarEvento({ aoVoltar }) {
 
     try {
       const salvo = existente
-        ? atualizarEvento(id, registro)
-        : criarRegistro(registro);
+        ? await atualizarEvento(id, registro)
+        : await criarRegistro(registro);
 
+      if (comunicadoVinculado?.id) {
+        try {
+          await atualizarComunicado(comunicadoVinculado.id, {
+            permitirPerguntas,
+            permitirComentarios,
+          });
+        } catch (e) {
+          window.alert(
+            "Evento salvo, mas não foi possível atualizar as permissões: " +
+              e.message,
+          );
+          voltar();
+          return;
+        }
+      }
       if (evento.nativeEvent.submitter?.value === "comunicado") {
         navegar(
           `/comunicados/cadastrarComunicado?evento=${encodeURIComponent(
@@ -539,11 +559,11 @@ function CadastrarEvento({ aoVoltar }) {
     }
   }
 
-  function excluir() {
+  async function excluir() {
     if (!existente) return;
     if (!window.confirm("Deseja realmente excluir este evento?")) return;
     try {
-      excluirEvento(id);
+      await excluirEvento(id);
       voltar();
     } catch (e) {
       definirErro(e.message || "Não foi possível excluir o evento.");
@@ -767,9 +787,9 @@ function CadastrarEvento({ aoVoltar }) {
                       iconeEsquerda={<img src={iconeTurmas} alt="" />}
                       classeCampo="cadastrar-evento-popover"
                     >
-                      <option value="Todas as salas">Todas as salas</option>
+                      <option value="Todas as turmas">Todas as turmas</option>
                       {existente?.turmas &&
-                        existente.turmas !== "Todas as salas" &&
+                        existente.turmas !== "Todas as turmas" &&
                         !turmas.some((t) => t.id === existente.turmas) && (
                           <option value={existente.turmas}>
                             {existente.turmas}

@@ -41,7 +41,9 @@
   font-weight: normal;
   -webkit-text-stroke: 0.45px #153532;
   cursor: pointer;
-  transition: background-color 0.14s ease, color 0.14s ease;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
 }
 
 .bloom-editor-grupo button:last-child {
@@ -89,7 +91,9 @@
   cursor: text;
   box-sizing: border-box;
   scrollbar-width: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .bloom-editor-area::-webkit-scrollbar {

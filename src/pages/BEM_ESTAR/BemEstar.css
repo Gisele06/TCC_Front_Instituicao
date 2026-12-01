@@ -40,3 +40,94 @@
   --aba-gap: 11;
   --aba-icone: 19;
 }
+
+.panorama-vazio {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(14 * var(--un));
+  padding: calc(40 * var(--un)) calc(32 * var(--un));
+  border: 1px solid var(--cor-borda-cartao);
+  border-radius: calc(28 * var(--un));
+  background: var(--cor-fundo-painel);
+  box-shadow: 0 0 4px rgba(60, 60, 40, 0.1);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.panorama-vazio-icone {
+  display: flex;
+  width: calc(74 * var(--un));
+  height: calc(74 * var(--un));
+  align-items: center;
+  justify-content: center;
+  margin-bottom: calc(6 * var(--un));
+  border: 1px solid #d7d4c6;
+  border-radius: calc(22 * var(--un));
+  background: #faf9f2;
+  color: #6b8582;
+  box-shadow: 0 2px 6px rgba(18, 51, 48, 0.06);
+}
+
+.panorama-vazio-icone svg {
+  width: calc(36 * var(--un));
+  height: calc(36 * var(--un));
+}
+
+.panorama-vazio-titulo {
+  margin: 0;
+  color: var(--cor-texto-forte);
+  font-size: calc(28 * var(--un));
+  font-weight: normal;
+  -webkit-text-stroke: 0.75px var(--cor-texto-forte);
+  line-height: 1.2;
+}
+
+.panorama-vazio-descricao {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--cor-texto-suave-bemestar);
+  font-size: calc(19 * var(--un));
+  line-height: 1.45;
+}
+
+.panorama-vazio-topicos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(10 * var(--un));
+  margin-top: calc(6 * var(--un));
+}
+
+.panorama-vazio-topicos span {
+  padding: calc(8 * var(--un)) calc(16 * var(--un));
+  border: 1px solid #e2dfd1;
+  border-radius: 999px;
+  background: #faf9f2;
+  color: #6b8582;
+  font-size: calc(15 * var(--un));
+  -webkit-text-stroke: 0.35px #6b8582;
+}
+
+.panorama-vazio-botao {
+  margin-top: calc(10 * var(--un));
+  padding: calc(11 * var(--un)) calc(24 * var(--un));
+  border: 1px solid #cfd6cf;
+  border-radius: 999px;
+  background: #e6efe9;
+  color: #153532;
+  font-family: var(--familia-da-fonte);
+  font-size: calc(17 * var(--un));
+  font-weight: normal;
+  -webkit-text-stroke: 0.5px #153532;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.panorama-vazio-botao:hover {
+  background: #dce8e0;
+}

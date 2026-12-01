@@ -11,7 +11,14 @@ import "./CardListaRedes.css";
 
 function IconeSaudeMental() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M9.5 4a3.5 3.5 0 0 0-3.5 3.5c0 .7.2 1.3.5 1.8A3.5 3.5 0 0 0 5 12.2a3.5 3.5 0 0 0 2.5 3.4V18a2 2 0 0 0 4 0V4Z" />
       <path d="M14.5 4a3.5 3.5 0 0 1 3.5 3.5c0 .7-.2 1.3-.5 1.8a3.5 3.5 0 0 1 1.5 2.9 3.5 3.5 0 0 1-2.5 3.4V18a2 2 0 0 1-4 0V4Z" />
     </svg>
@@ -46,9 +53,17 @@ function IconeProtecao() {
 
 const FILTROS_CATEGORIA = [
   { valor: "todas", rotulo: "Todas" },
-  { valor: "Saúde mental", rotulo: "Saúde mental", icone: <IconeSaudeMental /> },
+  {
+    valor: "Saúde mental",
+    rotulo: "Saúde mental",
+    icone: <IconeSaudeMental />,
+  },
   { valor: "Saúde", rotulo: "Saúde", icone: <IconeSaude /> },
-  { valor: "Assistência social", rotulo: "Assistência social", icone: <IconeAssistencia /> },
+  {
+    valor: "Assistência social",
+    rotulo: "Assistência social",
+    icone: <IconeAssistencia />,
+  },
   { valor: "Proteção", rotulo: "Proteção", icone: <IconeProtecao /> },
 ];
 
@@ -140,7 +155,11 @@ function CardListaRedes({
 
                   <div className="redes-item-meta">
                     <span className="redes-item-meta-dado">
-                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
                         <path d="M12 22s8-6.2 8-13a8 8 0 1 0-16 0c0 6.8 8 13 8 13Z" />
                         <circle cx="12" cy="9" r="2.6" fill="#f8f7f0" />
                       </svg>
@@ -149,7 +168,14 @@ function CardListaRedes({
 
                     {rede.distanciaKm != null && (
                       <span className="redes-item-meta-dado redes-item-distancia">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          aria-hidden="true"
+                        >
                           <path d="M16 3l5 5-13 13-5-5L16 3z" />
                           <path d="M13 6l2 2M10 9l2 2M7 12l2 2" />
                         </svg>

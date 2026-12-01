@@ -157,8 +157,20 @@ function CardPanoramaGeral({
   const periodoRef = useRef(null);
 
   const dados = dadosPorPeriodo[periodo] || [];
-  const teto = contagemReal ? Math.max(4,Math.ceil(Math.max(0,...dados.flatMap(d=>SERIES_BEM_ESTAR.map(s=>d[s.id]||0)))/4)*4) : 100;
-  const marcas = contagemReal ? [teto,teto*0.75,teto*0.5,teto*0.25,0] : MARCAS_Y;
+  const teto = contagemReal
+    ? Math.max(
+        4,
+        Math.ceil(
+          Math.max(
+            0,
+            ...dados.flatMap((d) => SERIES_BEM_ESTAR.map((s) => d[s.id] || 0)),
+          ) / 4,
+        ) * 4,
+      )
+    : 100;
+  const marcas = contagemReal
+    ? [teto, teto * 0.75, teto * 0.5, teto * 0.25, 0]
+    : MARCAS_Y;
   const periodoAtual =
     PERIODOS.find((item) => item.id === periodo) || PERIODOS[1];
 
@@ -167,7 +179,7 @@ function CardPanoramaGeral({
       situacao === "geral"
         ? SERIES_BEM_ESTAR
         : SERIES_BEM_ESTAR.filter((serie) => serie.id === situacao),
-    [situacao]
+    [situacao],
   );
 
   useEffect(() => {
@@ -211,12 +223,9 @@ function CardPanoramaGeral({
   const margem = { topo: 10, direita: 10, baixo: 28, esquerda: 38 };
   const larguraPlot = Math.max(
     0,
-    dimensoes.largura - margem.esquerda - margem.direita
+    dimensoes.largura - margem.esquerda - margem.direita,
   );
-  const alturaPlot = Math.max(
-    0,
-    dimensoes.altura - margem.topo - margem.baixo
-  );
+  const alturaPlot = Math.max(0, dimensoes.altura - margem.topo - margem.baixo);
 
   const geometria = useMemo(() => {
     if (!dados.length || larguraPlot <= 0 || alturaPlot <= 0) {
@@ -251,7 +260,7 @@ function CardPanoramaGeral({
     });
 
     return { pontosX, curvas };
-  }, [dados, seriesAtivas, larguraPlot, alturaPlot,teto]);
+  }, [dados, seriesAtivas, larguraPlot, alturaPlot, teto]);
 
   function aoMoverMouse(evento) {
     if (!geometria.pontosX.length || !areaRef.current) return;
@@ -274,8 +283,34 @@ function CardPanoramaGeral({
 
   if (resumo.valor == null) {
     return (
-      <Painel>
-        <p>Ainda não há avaliações de bem-estar nesta conta.</p>
+      <Painel className="panorama-painel-geral panorama-painel-vazio">
+        <div className="panorama-card-vazio" role="status">
+          <div className="panorama-card-vazio-icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4 18.5H20"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+              <path
+                d="M6.5 14.5L10 11L13.5 13L17.5 8.5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="17.5" cy="8.5" r="1.5" fill="currentColor" />
+            </svg>
+          </div>
+          <p className="panorama-card-vazio-titulo">
+            Nenhuma avaliação de bem-estar ainda
+          </p>
+          <p className="panorama-card-vazio-texto">
+            Assim que os primeiros registros forem feitos, o resumo geral e a
+            evolução por período aparecerão aqui.
+          </p>
+        </div>
       </Painel>
     );
   }
@@ -319,7 +354,11 @@ function CardPanoramaGeral({
             </strong>
             <Selo estilo="destaque">{resumo.situacao}</Selo>
           </div>
-          <p className="panorama-resumo-legenda">{contagemReal ? `${resumo.total||0} avaliações registradas` : "Em relação ao mês anterior"}</p>
+          <p className="panorama-resumo-legenda">
+            {contagemReal
+              ? `${resumo.total || 0} avaliações registradas`
+              : "Em relação ao mês anterior"}
+          </p>
         </section>
 
         <section className="panorama-visao">
@@ -507,7 +546,7 @@ function CardPanoramaGeral({
                         className="panorama-grafico-marcador"
                       />
                     );
-                  })
+                  }),
                 )}
 
                 {dados.map((item, i) => (
@@ -564,7 +603,8 @@ function CardPanoramaGeral({
                           {serie.rotulo}
                         </span>
                         <strong className="panorama-grafico-tooltip-valor">
-                          {itemHover[serie.id]}{contagemReal?"":"%"}
+                          {itemHover[serie.id]}
+                          {contagemReal ? "" : "%"}
                         </strong>
                       </div>
                     ))}

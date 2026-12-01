@@ -2,7 +2,7 @@ import { useState } from "react";
 import Input from "../../Gerais/Input/Input.jsx";
 import CabecalhoEditor from "../CabecalhoEditor/CabecalhoEditor.jsx";
 import AcoesFormulario from "../AcoesFormulario/AcoesFormulario.jsx";
-import { CARGOS_FUNCIONARIO } from "../../../js/Rotas_ACADEMICO/funcionarios.js";
+import { obterCargos } from "../../../js/Rotas_ACADEMICO/funcionarios.js";
 import "./EditorFuncionario.css";
 
 function EditorFuncionario({ existente, aoVoltar, aoSalvar, aoExcluir }) {
@@ -12,6 +12,7 @@ function EditorFuncionario({ existente, aoVoltar, aoSalvar, aoExcluir }) {
   const [status, definirStatus] = useState(
     existente?.ativa === false ? "inativa" : "ativa",
   );
+  const [foto, definirFoto] = useState("");
   const [erro, definirErro] = useState("");
 
   function enviarFormulario(evento) {
@@ -36,6 +37,7 @@ function EditorFuncionario({ existente, aoVoltar, aoSalvar, aoExcluir }) {
       nome: nomeLimpo,
       email: emailLimpo,
       cargo,
+      foto,
       ativa: status !== "inativa",
     });
   }
@@ -63,6 +65,26 @@ function EditorFuncionario({ existente, aoVoltar, aoSalvar, aoExcluir }) {
             aria-label="Informações do funcionário"
           >
             <div className="academico-funcionario-coluna">
+              {!existente && (
+                <label className="academico-campo">
+                  <span>Foto do funcionário</span>
+                  <Input
+                    tipo="arquivo"
+                    aceitar="image/jpeg,image/png,image/webp"
+                    aoAlterar={(e) => {
+                      const f = e.target.files?.[0];
+                      if (!f) return;
+                      if (f.size > 15 * 1024 * 1024) {
+                        definirErro("Imagem maior que 15 MB");
+                        return;
+                      }
+                      const r = new FileReader();
+                      r.onload = () => definirFoto(r.result);
+                      r.readAsDataURL(f);
+                    }}
+                  />
+                </label>
+              )}
               <label className="academico-campo">
                 <span>
                   Nome do funcionário <em>•</em>
@@ -70,6 +92,7 @@ function EditorFuncionario({ existente, aoVoltar, aoSalvar, aoExcluir }) {
                 <Input
                   tipo="texto"
                   nome="nome"
+                  desabilitado={!!existente}
                   valor={nome}
                   aoAlterar={(e) => definirNome(e.target.value)}
                   placeholder="Nome completo do funcionário"
@@ -85,6 +108,7 @@ function EditorFuncionario({ existente, aoVoltar, aoSalvar, aoExcluir }) {
                 <Input
                   tipo="email"
                   nome="email"
+                  desabilitado={!!existente}
                   valor={email}
                   aoAlterar={(e) => definirEmail(e.target.value)}
                   placeholder="exemplo@instituicao.edu.br"
@@ -99,13 +123,14 @@ function EditorFuncionario({ existente, aoVoltar, aoSalvar, aoExcluir }) {
                   id="funcionario-cargo"
                   tipo="selecao"
                   nome="cargo"
+                  desabilitado={!!existente}
                   rotulo="Cargo do funcionário"
                   placeholder="Selecione o tipo de cargo"
                   valor={cargo}
                   aoAlterar={(e) => definirCargo(e.target.value)}
                   classeCampo="academico-popover"
                 >
-                  {CARGOS_FUNCIONARIO.map((item) => (
+                  {obterCargos().map((item) => (
                     <option key={item} value={item}>
                       {item}
                     </option>

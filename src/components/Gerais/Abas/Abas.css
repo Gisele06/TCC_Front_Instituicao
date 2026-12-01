@@ -14,7 +14,8 @@
   flex-shrink: 0;
   align-items: center;
   gap: calc(4 * var(--un));
-  padding: calc(var(--caixa-recuo-v) * var(--un)) calc(var(--caixa-recuo) * var(--un));
+  padding: calc(var(--caixa-recuo-v) * var(--un))
+    calc(var(--caixa-recuo) * var(--un));
   border: 1px solid #d8d4c2;
   border-radius: calc(var(--caixa-arredondamento) * var(--un));
   background: #f7f6ee;

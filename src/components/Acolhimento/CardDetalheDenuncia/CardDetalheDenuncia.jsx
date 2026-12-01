@@ -15,14 +15,30 @@ const ANEXOS_PADRAO = [
 
 function IconeExpandir({ expandido }) {
   return expandido ? (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <polyline points="4 14 10 14 10 20" />
       <polyline points="20 10 14 10 14 4" />
       <line x1="14" y1="10" x2="21" y2="3" />
       <line x1="3" y1="21" x2="10" y2="14" />
     </svg>
   ) : (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <polyline points="15 3 21 3 21 9" />
       <polyline points="9 21 3 21 3 15" />
       <line x1="21" y1="3" x2="14" y2="10" />
@@ -33,7 +49,15 @@ function IconeExpandir({ expandido }) {
 
 function IconeClipe() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
     </svg>
   );
@@ -62,7 +86,15 @@ function IconeRelatoChat() {
 function IconeImagemPlaceholder() {
   return (
     <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <rect x="5" y="8" width="38" height="32" rx="4" stroke="currentColor" strokeWidth="3.2" />
+      <rect
+        x="5"
+        y="8"
+        width="38"
+        height="32"
+        rx="4"
+        stroke="currentColor"
+        strokeWidth="3.2"
+      />
       <circle cx="16.5" cy="18.5" r="3.4" fill="currentColor" />
       <path d="M9 36l9.5-10.5 6.5 6.5 6-7 8 11H9Z" fill="currentColor" />
     </svg>
@@ -76,7 +108,9 @@ function SeletorStatus({ denuncia }) {
         aria-label="Status da denúncia"
         value={denuncia.status}
         onChange={(e) =>
-          atualizarDenuncia(denuncia.id, { status: e.target.value })
+          atualizarDenuncia(denuncia.id, { status: e.target.value }).catch(
+            (e) => window.alert(e.message),
+          )
         }
       >
         <option value="Em andamento">Em andamento</option>
@@ -106,7 +140,7 @@ function CardDetalheDenuncia({
   const anexos =
     Array.isArray(denuncia.anexos) && denuncia.anexos.length > 0
       ? denuncia.anexos
-      : ANEXOS_PADRAO;
+      : [];
 
   const totalMensagens = denuncia.mensagens ?? 0;
 
@@ -125,7 +159,19 @@ function CardDetalheDenuncia({
 
             <div className="acolhimento-detalhe-meta">
               <span>Recebida em {denuncia.data}</span>
-              <span className="acolhimento-detalhe-separador" aria-hidden="true">|</span>
+              <span>
+                {denuncia.anonimo
+                  ? "Denúncia anônima"
+                  : denuncia.id_aluno_identificado
+                    ? `Aluno identificado (ID ${denuncia.id_aluno_identificado})`
+                    : "Identificação não retornada"}
+              </span>
+              <span
+                className="acolhimento-detalhe-separador"
+                aria-hidden="true"
+              >
+                |
+              </span>
               <span className="acolhimento-detalhe-mensagens">
                 <img src={iconeConversa} alt="" /> {totalMensagens}{" "}
                 {totalMensagens === 1 ? "Mensagem" : "Mensagens"}
@@ -190,7 +236,7 @@ function CardDetalheDenuncia({
 
             <div className="acolhimento-anexos-grade">
               {anexos.map((anexo, indice) => {
-                const url = typeof anexo === "string" ? anexo : anexo.url;
+                const url = anexo.urlVisual || null;
                 const rotulo =
                   typeof anexo === "string"
                     ? `Anexo ${indice + 1}`
@@ -202,7 +248,15 @@ function CardDetalheDenuncia({
                     className="acolhimento-anexo-item"
                     title={rotulo}
                   >
-                    {url ? (
+                    {url && anexo.mime_type?.startsWith("audio/") ? (
+                      <audio controls src={url} style={{ maxWidth: "100%" }} />
+                    ) : url &&
+                      anexo.mime_type &&
+                      !anexo.mime_type.startsWith("image/") ? (
+                      <a href={url} download={rotulo}>
+                        {rotulo}
+                      </a>
+                    ) : url ? (
                       <img
                         src={url}
                         alt={rotulo}
@@ -253,6 +307,13 @@ function CardDetalheDenuncia({
 
       <div className="acolhimento-detalhe-meta">
         <span>Recebida em {denuncia.data}</span>
+        <span>
+          {denuncia.anonimo
+            ? "Denúncia anônima"
+            : denuncia.id_aluno_identificado
+              ? `Aluno identificado (ID ${denuncia.id_aluno_identificado})`
+              : "Identificação não retornada"}
+        </span>
         <span className="acolhimento-detalhe-mensagens">
           <img src={iconeConversa} alt="" /> {totalMensagens}{" "}
           {totalMensagens === 1 ? "Mensagem" : "Mensagens"}

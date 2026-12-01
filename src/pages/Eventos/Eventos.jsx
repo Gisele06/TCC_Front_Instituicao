@@ -30,7 +30,9 @@ function Eventos({ aoCriarEvento }) {
     return eventos
       .filter((item) => ocorreNaData(item, chaveDia))
       .map((item) => ({ ...item, horario: item.horaInicio }))
-      .sort((a, b) => String(a.horario || "").localeCompare(String(b.horario || "")));
+      .sort((a, b) =>
+        String(a.horario || "").localeCompare(String(b.horario || "")),
+      );
   }, [eventos, dataSelecionada]);
 
   function verificarDiaComEvento(dataObjeto) {
@@ -40,7 +42,7 @@ function Eventos({ aoCriarEvento }) {
 
   function mudarMes(delta) {
     definirDataSelecionada(
-      (atual) => new Date(atual.getFullYear(), atual.getMonth() + delta, 1)
+      (atual) => new Date(atual.getFullYear(), atual.getMonth() + delta, 1),
     );
   }
 
@@ -48,29 +50,32 @@ function Eventos({ aoCriarEvento }) {
     navegar(`/eventos/cadastrarEvento?id=${encodeURIComponent(id)}`);
   }
 
-  function ocultar(item) {
+  async function ocultar(item) {
     try {
-      atualizarEvento(item.id, { oculto: !item.oculto });
-    } catch (e) {
-      window.alert(e.message);
-    }
-  }
-
-  function reenviar(item) {
-    try {
-      atualizarEvento(item.id, { reenviadoEm: new Date().toISOString() });
+      await atualizarEvento(item.id, { oculto: !item.oculto });
       window.alert(
-        "Reenvio registrado localmente. Nenhuma notificação real foi enviada."
+        "Visibilidade alterada apenas nesta interface. A publicação permanece disponível na API.",
       );
     } catch (e) {
       window.alert(e.message);
     }
   }
 
-  function excluir(id) {
+  async function reenviar(item) {
+    try {
+      await atualizarEvento(item.id, { reenviadoEm: new Date().toISOString() });
+      window.alert(
+        "Registro efetuado apenas localmente. Nenhuma notificação real foi enviada.",
+      );
+    } catch (e) {
+      window.alert(e.message);
+    }
+  }
+
+  async function excluir(id) {
     if (window.confirm("Excluir definitivamente?")) {
       try {
-        excluirEvento(id);
+        await excluirEvento(id);
       } catch (e) {
         window.alert(e.message);
       }
