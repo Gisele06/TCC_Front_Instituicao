@@ -22,7 +22,8 @@
 /* ===== Card esquerdo: campos da sala ===== */
 .academico-card-sala {
   gap: clamp(16px, 2.2vh, 24px);
-  padding: clamp(22px, 2.8vh, 32px) clamp(24px, 2.4vw, 34px) clamp(38px, 5.5vh, 66px);
+  padding: clamp(22px, 2.8vh, 32px) clamp(24px, 2.4vw, 34px)
+    clamp(38px, 5.5vh, 66px);
   overflow: visible;
 }
 
@@ -101,7 +102,10 @@
   color: #153532;
   cursor: pointer;
   box-sizing: border-box;
-  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .academico-icone-botao:hover {

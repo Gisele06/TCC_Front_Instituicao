@@ -1,17 +1,43 @@
-import { usuarioPorEmail, trocarSenhaLocal } from '../_cache/usuarios.js';
-// Simulação somente neste navegador: não envia e-mail nem comprova identidade real.
-let recuperacao;
+import { auth, post, senhaValida } from "../integracao/api.js";
+let recuperacao = null,
+  geracao = 0;
 export async function iniciarRecuperacao(email) {
-  const usuario = await usuarioPorEmail(email);
-  if (!usuario?.senhaHash) return null;
-  const codigo = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
-  recuperacao = { email: usuario.email, codigo, expira: Date.now() + 600000 };
-  return codigo;
+  recuperacao = null;
+  const g = ++geracao;
+  email = email.trim().toLowerCase();
+  await auth("/recuperar-senha", post({ email }));
+  if (g !== geracao) throw new Error("Solicitação substituída.");
+  recuperacao = { email };
+  return true;
 }
-export function validarRecuperacao(senha, confirmarSenha) { return !!senha && senha === confirmarSenha; }
+export const validarRecuperacao = (s, c) => senhaValida(s) && s === c;
 export async function redefinirSenha(email, codigo, senha, confirmarSenha) {
-  if (!recuperacao || recuperacao.expira < Date.now() || recuperacao.email !== email.trim().toLowerCase() || recuperacao.codigo !== codigo || !validarRecuperacao(senha, confirmarSenha)) return false;
-  const sucesso = await trocarSenhaLocal(email, senha);
-  if (sucesso) recuperacao = null;
-  return sucesso;
+  if (
+    !recuperacao ||
+    recuperacao.email !== email.trim().toLowerCase() ||
+    !/^\d{4}$/.test(codigo) ||
+    !validarRecuperacao(senha, confirmarSenha)
+  )
+    throw new Error("Informe os quatro dígitos e uma senha válida.");
+  const g = geracao;
+  if (!recuperacao.token) {
+    const d = await auth(
+      "/recuperar-senha/validar-codigo",
+      post({ email: recuperacao.email, codigo }),
+    );
+    if (g !== geracao) throw new Error("Solicitação substituída.");
+    recuperacao.token = d.token_redefinicao;
+    if (!recuperacao.token) throw new Error("Token de redefinição ausente.");
+  }
+  await auth(
+    "/recuperar-senha/redefinir",
+    post({
+      email: recuperacao.email,
+      token_redefinicao: recuperacao.token,
+      nova_senha: senha,
+      confirmar_nova_senha: confirmarSenha,
+    }),
+  );
+  recuperacao = null;
+  return true;
 }

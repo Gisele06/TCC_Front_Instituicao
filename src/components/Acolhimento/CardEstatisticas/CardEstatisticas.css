@@ -5,7 +5,7 @@
 }
 
 .acolhimento-estatisticas .acolhimento-estatisticas strong {
-  font-size: clamp(23px,2vw,29px);
+  font-size: clamp(23px, 2vw, 29px);
 }
 
 .acolhimento-estatisticas img {
@@ -14,7 +14,7 @@
   object-fit: contain;
 }
 
-@media(max-width:950px) {
+@media (max-width: 950px) {
   .acolhimento-estatisticas {
     overflow: auto;
   }

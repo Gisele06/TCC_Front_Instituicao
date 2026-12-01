@@ -73,7 +73,9 @@
   background: #faf9f2;
   box-shadow: 0 2px 6px rgb(18 51 48 / 4%);
   box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .academico-busca.bloom-busca:focus-within {
@@ -293,7 +295,9 @@
 
 .academico-status--clicavel {
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .academico-status--clicavel:hover {

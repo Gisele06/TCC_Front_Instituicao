@@ -1,6 +1,6 @@
-import api from "../_cache/apiOffline.js";
-export function obterComunicadosDeExemplo() { return api.get("comunicados"); }
-export function obterComunicado(id) { return api.get('comunicados', id); }
-export function cadastrarComunicado(dados) { return api.post('comunicados', dados); }
-export function atualizarComunicado(id, dados) { return api.put('comunicados', id, dados); }
-export function excluirComunicado(id) { return api.delete('comunicados', id); }
+import { obter, salvar, remover } from "../integracao/dados.js";
+export const obterComunicadosDeExemplo = () => obter("comunicados");
+export const obterComunicado = (id) => obter("comunicados", id);
+export const cadastrarComunicado = (d) => salvar("comunicados", d);
+export const atualizarComunicado = (id, d) => salvar("comunicados", d, id);
+export const excluirComunicado = (id) => remover("comunicados", id);

@@ -20,7 +20,8 @@ const FUNCIONALIDADES_JSON = [
   {
     id: "inicio",
     titulo: "Início",
-    descricao: "Visão geral dos indicadores e atividades recentes da instituição.",
+    descricao:
+      "Visão geral dos indicadores e atividades recentes da instituição.",
     categoria: "Painel",
     rota: "/home",
     palavrasChave: ["home", "dashboard", "resumo", "indicadores"],
@@ -140,7 +141,7 @@ function Cabecalho({ paginaAtiva }) {
       evento.preventDefault();
       if (resultados.length > 0) {
         definirIndiceAtivo(
-          (atual) => (atual - 1 + resultados.length) % resultados.length
+          (atual) => (atual - 1 + resultados.length) % resultados.length,
         );
       }
     } else if (evento.key === "Enter" && resultados[indiceAtivo]) {
@@ -281,7 +282,7 @@ function Cabecalho({ paginaAtiva }) {
             marcarAvisosComoLidos(
               ["bem-estar", "acolhimento"].includes(paginaAtiva)
                 ? "acolhimento"
-                : "gerais"
+                : "gerais",
             )
           }
         >

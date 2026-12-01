@@ -225,10 +225,7 @@ function EditorMateria({ existente, aoVoltar, aoSalvar, aoExcluir }) {
                       checked={marcado}
                       onChange={() => alternarCurso(curso.id)}
                     />
-                    <span
-                      className="academico-curso-caixa"
-                      aria-hidden="true"
-                    >
+                    <span className="academico-curso-caixa" aria-hidden="true">
                       {marcado && <IconeCheck />}
                     </span>
                     <span className="academico-curso-texto">{curso.nome}</span>

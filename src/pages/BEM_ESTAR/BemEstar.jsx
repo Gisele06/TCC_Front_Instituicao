@@ -38,7 +38,11 @@ function BemEstar() {
       />
 
       <ConteudoAba chave={visao}>
-        {visao === "panorama" ? <PanoramaGeral /> : <Turmas />}
+        {visao === "panorama" ? (
+          <PanoramaGeral aoVerTurmas={() => definirVisao("turmas")} />
+        ) : (
+          <Turmas />
+        )}
       </ConteudoAba>
     </main>
   );

@@ -103,7 +103,10 @@ function CardListaAcademica({
         </div>
       </div>
 
-      <ConteudoAba chave={`${secao}-${filtro}`} className="academico-lista-wrap">
+      <ConteudoAba
+        chave={`${secao}-${filtro}`}
+        className="academico-lista-wrap"
+      >
         <div className="academico-lista">
           {secao === "salas" &&
             salasFiltradas.map((sala) => (

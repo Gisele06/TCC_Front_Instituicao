@@ -23,7 +23,7 @@ const SERIES_CONFIG = [
   },
   {
     chave: "atencao",
-    rotulo: "Turmas em atenção",
+    rotulo: "Registros em atenção",
     cor: "#9a78c4",
     gradienteId: "vg-area-roxa",
     opacidadeTopo: 0.22,
@@ -197,7 +197,10 @@ function CardVisaoGeral({ dadosPorPeriodo = DADOS_POR_PERIODO }) {
   }
 
   const margem = { topo: 10, direita: 10, baixo: 28, esquerda: 38 };
-  const larguraPlot = Math.max(0, dimensoes.largura - margem.esquerda - margem.direita);
+  const larguraPlot = Math.max(
+    0,
+    dimensoes.largura - margem.esquerda - margem.direita,
+  );
   const alturaPlot = Math.max(0, dimensoes.altura - margem.topo - margem.baixo);
 
   const geometria = useMemo(() => {
@@ -209,7 +212,9 @@ function CardVisaoGeral({ dadosPorPeriodo = DADOS_POR_PERIODO }) {
     const pontosX = dados.map((_, i) => margem.esquerda + i * passoX);
 
     const converterY = (valor) =>
-      margem.topo + alturaPlot - (Math.max(0, Math.min(100, valor)) / 100) * alturaPlot;
+      margem.topo +
+      alturaPlot -
+      (Math.max(0, Math.min(100, valor)) / 100) * alturaPlot;
 
     const baseY = margem.topo + alturaPlot;
 
@@ -327,7 +332,9 @@ function CardVisaoGeral({ dadosPorPeriodo = DADOS_POR_PERIODO }) {
       </div>
 
       {!dados.length ? (
-        <p className="inicio-grafico-vazio">Sem dados de evolução disponíveis.</p>
+        <p className="inicio-grafico-vazio">
+          Sem dados de evolução disponíveis.
+        </p>
       ) : (
         <div
           className="inicio-grafico-area"
@@ -417,7 +424,7 @@ function CardVisaoGeral({ dadosPorPeriodo = DADOS_POR_PERIODO }) {
                       className="inicio-linha"
                     />
                   </g>
-                ) : null
+                ) : null,
               )}
 
               {/* Linha guia vertical no hover */}
@@ -451,7 +458,7 @@ function CardVisaoGeral({ dadosPorPeriodo = DADOS_POR_PERIODO }) {
                         />
                       );
                     })
-                  : null
+                  : null,
               )}
 
               {/* Rótulos do eixo X */}
@@ -515,7 +522,7 @@ function CardVisaoGeral({ dadosPorPeriodo = DADOS_POR_PERIODO }) {
                           {serie.sufixo}
                         </strong>
                       </div>
-                    )
+                    ),
                   )}
                 </div>
               </motion.div>

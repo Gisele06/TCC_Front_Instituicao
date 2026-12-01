@@ -13,7 +13,12 @@ function CardEstatisticas() {
     <div className="acolhimento-estatisticas">
       <div className="cards-informacao">
         {estatisticas.map(({ icone, valor, rotulo }) => (
-          <CardInformacao key={rotulo} icone={icones[icone]} valor={valor} rotulo={rotulo} />
+          <CardInformacao
+            key={rotulo}
+            icone={icones[icone]}
+            valor={valor}
+            rotulo={rotulo}
+          />
         ))}
       </div>
     </div>

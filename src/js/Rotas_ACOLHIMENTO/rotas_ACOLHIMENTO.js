@@ -1,17 +1,102 @@
-import api from "../_cache/apiOffline.js";
-export function obterDenuncias() { return api.get("denuncias").map(d => ({...d, mensagens: obterMensagens(d.id).length})); }
+import { inst, post, patch } from "../integracao/api.js";
+import {
+  ler,
+  salvar,
+  remover,
+  carregar,
+  detalheDenuncia,
+  mensagensDenuncia,
+} from "../integracao/dados.js";
+export const obterDenuncias = () =>
+  ler("denuncias").map((d) => ({
+    ...d,
+    mensagens: obterMensagens(d.id).length,
+  }));
 export function obterEstatisticas() {
-  const denuncias = obterDenuncias();
-  return [{icone:'clipboard',rotulo:'Recebidas',valor:denuncias.length}, {icone:'repeat',rotulo:'Em andamento',valor:denuncias.filter(d=>d.status==='Em andamento').length}, {icone:'check',rotulo:'Resolvidas',valor:denuncias.filter(d=>d.status==='Resolvida').length}];
+  const d = obterDenuncias();
+  return [
+    {
+      icone: "clipboard",
+      rotulo: "Recebidas",
+      valor: d.filter((x) => x.status === "Recebida").length,
+    },
+    {
+      icone: "repeat",
+      rotulo: "Em andamento",
+      valor: d.filter((x) => x.status === "Em andamento").length,
+    },
+    {
+      icone: "check",
+      rotulo: "Resolvidas",
+      valor: d.filter((x) => x.status === "Resolvida").length,
+    },
+  ];
 }
-export function obterRedesApoio() { return api.get("redesApoio"); }
-export function obterMensagens(id) { return id == null ? [] : api.get(`mensagens_${id}`).sort((a,b) => (a.data || "").localeCompare(b.data || "") || a.horario.localeCompare(b.horario)); }
-export function enviarMensagem(id, texto) { if (!texto.trim()) throw new Error("Mensagem vazia."); if (!api.get('denuncias', id)) throw new Error('Denúncia não encontrada.'); return api.post(`mensagens_${id}`, { autor: 'voce', texto, horario: new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}), data: new Date().toISOString() }); }
-export function atualizarDenuncia(id, dados) { return api.put('denuncias', id, dados); }
-export function cadastrarRedeApoio(dados) { return api.post('redesApoio', dados); }
-export function atualizarRedeApoio(id, dados) { return api.put('redesApoio', id, dados); }
-export function excluirRedeApoio(id) { return api.delete('redesApoio', id); }
-export function cadastrarDenuncia(dados) { return api.post('denuncias', dados); }
-export function excluirDenuncia(id) { api.substituir(`mensagens_${id}`, []); return api.delete('denuncias', id); }
+export const obterRedesApoio = () => ler("redesApoio");
+export const obterMensagens = (id) =>
+  id == null ? [] : ler("mensagens_" + id);
+export async function enviarMensagem(id, texto) {
+  if (!texto.trim()) throw new Error("Mensagem vazia.");
+  await inst(
+    `/denuncias/${Number(id)}/mensagens`,
+    post({ conteudo: texto.trim() }),
+  );
+  return mensagensDenuncia(id);
+}
+export async function atualizarDenuncia(id, d) {
+  const codigo_status = {
+    Recebida: "enviada",
+    "Em andamento": "em_andamento",
+    Resolvida: "encerrada",
+  }[d.status];
+  if (!codigo_status) throw new Error("Status inválido.");
+  await inst(`/denuncias/${Number(id)}/status`, patch({ codigo_status }));
+  await detalheDenuncia(id);
+}
+export const cadastrarRedeApoio = (d) => salvar("redesApoio", d);
+export const atualizarRedeApoio = (id, d) => salvar("redesApoio", d, id);
+export const excluirRedeApoio = (id) => remover("redesApoio", id);
+export async function marcarDenunciaVista(id) {
+  await detalheDenuncia(id);
+}
+export const atualizarMensagens = mensagensDenuncia;
 
-export function marcarDenunciaVista(id) { const d=api.get('denuncias',id); if(!d?.vinculoId)return; if(!d.lidaEquipe)api.put('denuncias',id,{lidaEquipe:true}); const msgs=api.get(`mensagens_${id}`); if(msgs.some(m=>m.autor==='aluno'&&!m.lidaEquipe))api.substituir(`mensagens_${id}`,msgs.map(m=>m.autor==='aluno'?{...m,lidaEquipe:true}:m)); }
+export async function pesquisarRedesProximas({
+  lat,
+  lng,
+  categoria = "todas",
+}) {
+  if (
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng) ||
+    Math.abs(lat) > 90 ||
+    Math.abs(lng) > 180
+  )
+    throw new Error("Selecione uma localização válida.");
+  const d = await inst(
+    "/redes-apoio/proximas",
+    post({ latitude: lat, longitude: lng, categoria }),
+  );
+  if (!Array.isArray(d.redes))
+    throw new Error("Resposta de pesquisa inválida.");
+  return {
+    ...d,
+    redes: d.redes
+      .filter(
+        (r) =>
+          ["node", "way", "relation"].includes(r.osm_tipo) &&
+          Number.isSafeInteger(Number(r.osm_id)) &&
+          Number(r.osm_id) > 0 &&
+          r.latitude != null &&
+          r.longitude != null &&
+          Number.isFinite(Number(r.latitude)) &&
+          Number.isFinite(Number(r.longitude)),
+      )
+      .map((r) => ({
+        ...r,
+        id: `${r.osm_tipo}:${r.osm_id}`,
+        latitude: Number(r.latitude),
+        longitude: Number(r.longitude),
+      })),
+  };
+}

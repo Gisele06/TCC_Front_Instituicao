@@ -42,15 +42,15 @@ function PerfilCard({ foto, nomeUsuario, cargoUsuario, iconeSeta, aoSair }) {
     };
   }, [aberto]);
 
-  function salvar(evento) {
+  async function salvar(evento) {
     evento.preventDefault();
     const dados = Object.fromEntries(new FormData(evento.currentTarget));
     delete dados.arquivo;
     delete dados.arquivoBanner;
-    if(novoBanner) dados.banner=novoBanner;
+    if (novoBanner) dados.banner = novoBanner;
     if (novaFoto) dados.foto = novaFoto;
     try {
-      atualizarPerfil(dados);
+      await atualizarPerfil(dados);
       definirEditar(false);
       definirAberto(false);
     } catch (e) {
@@ -121,6 +121,7 @@ function PerfilCard({ foto, nomeUsuario, cargoUsuario, iconeSeta, aoSair }) {
                 <Input
                   tipo="texto"
                   nome="nome"
+                  desabilitado
                   valorInicial={usuario.nome}
                   obrigatorio
                 />
@@ -130,6 +131,7 @@ function PerfilCard({ foto, nomeUsuario, cargoUsuario, iconeSeta, aoSair }) {
                 <Input
                   tipo="texto"
                   nome="cargo"
+                  desabilitado
                   valorInicial={usuario.cargo}
                   obrigatorio
                 />
@@ -165,8 +167,20 @@ function PerfilCard({ foto, nomeUsuario, cargoUsuario, iconeSeta, aoSair }) {
                   }}
                 />
               </label>
-              <label>Banner da instituição
-                <Input tipo="arquivo" nome="arquivoBanner" aceitar="image/*" aoAlterar={async e=>{try{definirBanner(await lerImagemLocal(e.target.files?.[0]));}catch(erroBanner){definirErro(erroBanner.message);}}}/>
+              <label>
+                Banner da instituição
+                <Input
+                  tipo="arquivo"
+                  nome="arquivoBanner"
+                  aceitar="image/*"
+                  aoAlterar={async (e) => {
+                    try {
+                      definirBanner(await lerImagemLocal(e.target.files?.[0]));
+                    } catch (erroBanner) {
+                      definirErro(erroBanner.message);
+                    }
+                  }}
+                />
               </label>
               {erro && <p role="alert">{erro}</p>}
               <button type="submit">Salvar</button>

@@ -1,3 +1,5 @@
+import { catalogo } from "../../../js/integracao/dados.js";
+import { obterSalasIniciais } from "../../../js/Rotas_ACADEMICO/rotas_ACADEMICO.js";
 import { useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { obterEvento } from "../../../js/Rotas_EVENTOS/rotas_EVENTOS.js";
@@ -75,7 +77,9 @@ function montarCorpoDoEvento(evento) {
   }
   const detalhes = [];
   if (evento.data) {
-    detalhes.push(`<li><strong>Data:</strong> ${escaparHtml(formatarData(evento.data))}</li>`);
+    detalhes.push(
+      `<li><strong>Data:</strong> ${escaparHtml(formatarData(evento.data))}</li>`,
+    );
   }
   if (evento.horaInicio) {
     const faixa = evento.horaFim
@@ -84,7 +88,9 @@ function montarCorpoDoEvento(evento) {
     detalhes.push(`<li><strong>Horário:</strong> ${escaparHtml(faixa)}</li>`);
   }
   if (evento.local) {
-    detalhes.push(`<li><strong>Local:</strong> ${escaparHtml(evento.local)}</li>`);
+    detalhes.push(
+      `<li><strong>Local:</strong> ${escaparHtml(evento.local)}</li>`,
+    );
   }
   if (detalhes.length) {
     blocos.push(`<ul>${detalhes.join("")}</ul>`);
@@ -153,11 +159,13 @@ function CadastrarComunicados({ aoVoltar }) {
         }
       : null);
 
-  const turmas = obterTurmasIniciais().filter((t) => t.ativa);
+  const salas = obterSalasIniciais().filter((t) => t.ativa);
 
   const [nome, definirNome] = useState(dadosIniciais?.titulo || "");
   const [tipo, definirTipo] = useState(dadosIniciais?.tipo || "");
-  const [descricao, definirDescricao] = useState(dadosIniciais?.descricao || "");
+  const [descricao, definirDescricao] = useState(
+    dadosIniciais?.descricao || "",
+  );
   const [observacoes, definirObservacoes] = useState(
     dadosIniciais?.observacoes || "",
   );
@@ -172,7 +180,20 @@ function CadastrarComunicados({ aoVoltar }) {
     dadosIniciais?.recorrencia || "unica",
   );
   const [turmaSelecionada, definirTurmaSelecionada] = useState(
-    dadosIniciais?.turmas || "todas",
+    existente?.salasIds ||
+      (eventoVinculado
+        ? [
+            ...new Set(
+              obterTurmasIniciais()
+                .filter(
+                  (t) =>
+                    eventoVinculado.turmasIds?.includes(t.id) ||
+                    eventoVinculado.turmas === "Todas as salas",
+                )
+                .flatMap((t) => t.horarios.map((h) => h.salaId)),
+            ),
+          ]
+        : []),
   );
   const [tagsSelecionadas, definirTagsSelecionadas] = useState(() =>
     extrairListaTags(dadosIniciais?.tags),
@@ -180,6 +201,16 @@ function CadastrarComunicados({ aoVoltar }) {
   const [corpo, definirCorpo] = useState(dadosIniciais?.corpo || "");
   const [imagem, definirImagem] = useState(dadosIniciais?.imagem || null);
   const [erro, definirErro] = useState("");
+  const [permitirComentarios, setPermitirComentarios] = useState(
+    dadosIniciais?.permitirComentarios ??
+      eventoVinculado?.permitirComentarios ??
+      true,
+  );
+  const [permitirPerguntas, setPermitirPerguntas] = useState(
+    dadosIniciais?.permitirPerguntas ??
+      eventoVinculado?.permitirPerguntas ??
+      false,
+  );
 
   function voltar() {
     if (aoVoltar) aoVoltar();
@@ -198,11 +229,20 @@ function CadastrarComunicados({ aoVoltar }) {
     e.target.value = "";
   }
 
-  function salvarComunicado(evento) {
+  async function salvarComunicado(evento) {
     evento.preventDefault();
     definirErro("");
 
-    if (!nome.trim() || !tipo || !descricao.trim() || !data || !horaInicio) {
+    if (
+      !nome.trim() ||
+      !tipo ||
+      !descricao.trim() ||
+      !data ||
+      !horaInicio ||
+      !horaTermino ||
+      !imagem ||
+      !turmaSelecionada.length
+    ) {
       definirErro("Preencha todos os campos obrigatórios.");
       return;
     }
@@ -234,26 +274,31 @@ function CadastrarComunicados({ aoVoltar }) {
       horaInicio,
       horaFim: horaTermino,
       recorrencia,
-      turmas: turmaSelecionada || "todas",
+      salasIds: turmaSelecionada,
       tags: tagsSelecionadas,
       corpo,
-      imagem,
+      permitirComentarios,
+      permitirPerguntas,
+      imagem:
+        eventoVinculado && imagem === eventoVinculado.imagem
+          ? eventoVinculado.imagemOriginal
+          : imagem,
     };
 
     try {
-      if (existente) atualizarComunicado(id, registro);
-      else criarRegistro(registro);
+      if (existente) await atualizarComunicado(id, registro);
+      else await criarRegistro(registro);
       voltar();
     } catch (e) {
       definirErro(e.message || "Não foi possível salvar o comunicado.");
     }
   }
 
-  function excluir() {
+  async function excluir() {
     if (!existente) return;
     if (!window.confirm("Deseja realmente excluir este comunicado?")) return;
     try {
-      excluirComunicado(id);
+      await excluirComunicado(id);
       voltar();
     } catch (e) {
       definirErro(e.message || "Não foi possível excluir o comunicado.");
@@ -462,21 +507,14 @@ function CadastrarComunicados({ aoVoltar }) {
                   nome="turmas"
                   rotulo="Salas participantes"
                   placeholder="Selecione as salas que vão receber"
+                  multiplo
                   valor={turmaSelecionada}
                   aoAlterar={(e) => definirTurmaSelecionada(e.target.value)}
                   iconeEsquerda={<img src={iconeTurmas} alt="" />}
                   obrigatorio
                   classeCampo="cadastrar-comunicados-popover"
                 >
-                  <option value="todas">Todas as turmas</option>
-                  {dadosIniciais?.turmas &&
-                    dadosIniciais.turmas !== "todas" &&
-                    !turmas.some((t) => t.id === dadosIniciais.turmas) && (
-                      <option value={dadosIniciais.turmas}>
-                        {dadosIniciais.turmas}
-                      </option>
-                    )}
-                  {turmas.map((t) => (
+                  {salas.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.nome}
                     </option>
@@ -501,11 +539,13 @@ function CadastrarComunicados({ aoVoltar }) {
                   aoAlterar={(e) => definirTagsSelecionadas(e.target.value)}
                   classeCampo="cadastrar-comunicados-popover"
                 >
-                  {TAGS_COMUNICADO.map((tag) => (
-                    <option key={tag} value={tag}>
-                      {tag}
-                    </option>
-                  ))}
+                  {catalogo("tags")
+                    .map((t) => t.nome)
+                    .map((tag) => (
+                      <option key={tag} value={tag}>
+                        {tag}
+                      </option>
+                    ))}
                 </Input>
               </div>
             </div>
@@ -584,6 +624,38 @@ function CadastrarComunicados({ aoVoltar }) {
           </aside>
         </div>
 
+        <section
+          className="cadastrar-comunicados-permissoes"
+          aria-label="Interações da publicação"
+        >
+          <h3>Interações da publicação</h3>
+          {[
+            [
+              "Permitir comentários",
+              permitirComentarios,
+              setPermitirComentarios,
+            ],
+            [
+              "Permitir perguntas (anônimas ou identificadas)",
+              permitirPerguntas,
+              setPermitirPerguntas,
+            ],
+          ].map(([rotulo, valor, alterar]) => (
+            <button
+              key={rotulo}
+              type="button"
+              role="switch"
+              aria-checked={Boolean(valor)}
+              className="comunicado-permissao"
+              onClick={() => alterar(!valor)}
+            >
+              <span>{rotulo}</span>
+              <span aria-hidden="true" className="comunicado-permissao-trilho">
+                <span />
+              </span>
+            </button>
+          ))}
+        </section>
         <footer className="cadastrar-comunicados-rodape">
           <div className="cadastrar-comunicados-rodape-esquerda">
             {erro && (
@@ -610,6 +682,7 @@ function CadastrarComunicados({ aoVoltar }) {
             >
               Cancelar
             </button>
+
             <button type="submit" className="cadastrar-comunicados-salvar">
               Salvar
             </button>

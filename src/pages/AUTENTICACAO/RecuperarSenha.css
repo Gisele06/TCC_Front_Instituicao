@@ -8,7 +8,8 @@
   height: clamp(620px, 83vh, 840px);
   max-height: 90vh;
   box-sizing: border-box;
-  padding: clamp(36px, 5vh, 54px) clamp(38px, 3.6vw, 56px) clamp(26px, 3.6vh, 40px);
+  padding: clamp(36px, 5vh, 54px) clamp(38px, 3.6vw, 56px)
+    clamp(26px, 3.6vh, 40px);
   overflow: hidden;
   border: 1px solid rgba(222, 220, 205, 0.92);
   border-radius: clamp(26px, 2vw, 32px);

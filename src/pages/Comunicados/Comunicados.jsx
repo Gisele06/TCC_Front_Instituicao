@@ -66,29 +66,34 @@ function Comunicados({ aoCriarComunicado }) {
     navegar(`/comunicados/cadastrarComunicado?id=${encodeURIComponent(id)}`);
   }
 
-  function ocultar(item) {
+  async function ocultar(item) {
     try {
-      atualizarComunicado(item.id, { oculto: !item.oculto });
-    } catch (e) {
-      window.alert(e.message);
-    }
-  }
-
-  function reenviar(item) {
-    try {
-      atualizarComunicado(item.id, { reenviadoEm: new Date().toISOString() });
+      await atualizarComunicado(item.id, { oculto: !item.oculto });
       window.alert(
-        "Reenvio registrado localmente. Nenhuma notificação real foi enviada.",
+        "Visibilidade alterada apenas nesta interface. A publicação permanece disponível na API.",
       );
     } catch (e) {
       window.alert(e.message);
     }
   }
 
-  function excluir(id) {
+  async function reenviar(item) {
+    try {
+      await atualizarComunicado(item.id, {
+        reenviadoEm: new Date().toISOString(),
+      });
+      window.alert(
+        "Registro efetuado apenas localmente. Nenhuma notificação real foi enviada.",
+      );
+    } catch (e) {
+      window.alert(e.message);
+    }
+  }
+
+  async function excluir(id) {
     if (window.confirm("Excluir definitivamente?")) {
       try {
-        excluirComunicado(id);
+        await excluirComunicado(id);
       } catch (e) {
         window.alert(e.message);
       }

@@ -548,7 +548,10 @@ function Input({
 
     if (tipo === "data") {
       const refData = dataSelecionadaObj || new Date();
-      definirMesVisivel({ ano: refData.getFullYear(), mes: refData.getMonth() });
+      definirMesVisivel({
+        ano: refData.getFullYear(),
+        mes: refData.getMonth(),
+      });
       definirModoSeletorData("dias");
     }
 
@@ -636,8 +639,7 @@ function Input({
       if (selecionadosMultiplos.length > 0) {
         textoExibido = selecionadosMultiplos
           .map(
-            (val) =>
-              opcoesSelect.find((op) => op.valor === val)?.rotulo || val,
+            (val) => opcoesSelect.find((op) => op.valor === val)?.rotulo || val,
           )
           .join(", ");
       } else {
@@ -892,7 +894,9 @@ function Input({
                     key={nomeMes}
                     type="button"
                     className={`bloom-cal-mes-btn ${
-                      idxMes === mesVisivel.mes ? "bloom-cal-mes-btn--ativo" : ""
+                      idxMes === mesVisivel.mes
+                        ? "bloom-cal-mes-btn--ativo"
+                        : ""
                     }`}
                     onClick={() => {
                       definirMesVisivel((p) => ({ ...p, mes: idxMes }));
@@ -1169,9 +1173,7 @@ function Input({
           ref={ancoraRef}
           className={`bloom-campo-popover ${
             popoverAberto ? "bloom-campo-popover--aberto" : ""
-          } ${
-            iconeEsquerda ? "bloom-campo-popover--com-icone-esq" : ""
-          } ${
+          } ${iconeEsquerda ? "bloom-campo-popover--com-icone-esq" : ""} ${
             !iconeDireita ? "bloom-campo-popover--sem-icone-dir" : ""
           } ${classeCampo}`.trim()}
         >
@@ -1198,9 +1200,7 @@ function Input({
       <input
         {...propriedades}
         type={
-          tipo === "senha" && mostrarSenha
-            ? "text"
-            : tiposNativos[tipo] || tipo
+          tipo === "senha" && mostrarSenha ? "text" : tiposNativos[tipo] || tipo
         }
         placeholder={placeholder}
         checked={marcado}

@@ -35,21 +35,25 @@ function CardFiltroTurmas({
       <Input
         tipo="busca"
         classeName="turmas-busca"
-        placeholder={porTurma?"Pesquise por turmas":"Pesquise por cursos"}
+        placeholder={porTurma ? "Pesquise por turmas" : "Pesquise por cursos"}
         valor={busca}
         aoAlterar={(evento) => definirBusca(evento.target.value)}
         icone={<img src={iconeBusca} alt="" />}
         tamanhoDoIcone="20px"
       />
 
-      <h3 className="turmas-cursos-titulo">{porTurma?"Turmas":"Cursos"}</h3>
+      <h3 className="turmas-cursos-titulo">{porTurma ? "Turmas" : "Cursos"}</h3>
 
       <ConteudoAba chave={abaDosFiltros} className="turmas-cursos-conteudo">
         {cursosVisiveis.length === 0 ? (
           <p className="turmas-cursos-vazio">
             {abaDosFiltros === "selecionados"
-              ? porTurma?"Nenhuma turma selecionada.":"Nenhum curso selecionado."
-              : porTurma?"Nenhuma turma encontrada.":"Nenhum curso encontrado."}
+              ? porTurma
+                ? "Nenhuma turma selecionada."
+                : "Nenhum curso selecionado."
+              : porTurma
+                ? "Nenhuma turma encontrada."
+                : "Nenhum curso encontrado."}
           </p>
         ) : (
           <ul className="turmas-cursos-lista">

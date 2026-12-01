@@ -41,7 +41,7 @@ export function obterLocalizacaoUsuario({ forcarAtualizacao = false } = {}) {
         try {
           sessionStorage.setItem(
             CHAVE_CACHE_LOCALIZACAO,
-            JSON.stringify(coords)
+            JSON.stringify(coords),
           );
         } catch {
           // Ignora erro de escrita
@@ -49,7 +49,7 @@ export function obterLocalizacaoUsuario({ forcarAtualizacao = false } = {}) {
         resolve(coords);
       },
       () => resolve(null),
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 300000 }
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 300000 },
     );
   });
 }
@@ -135,16 +135,8 @@ export function formatarDistancia(km) {
 export function enriquecerRede(
   rede,
   indice = 0,
-  referencia = COORDENADA_PADRAO
+  referencia = COORDENADA_PADRAO,
 ) {
-  const base = referencia || COORDENADA_PADRAO;
-  const deslocamentos = [
-    { lat: 0.006, lng: -0.007 },
-    { lat: -0.009, lng: 0.01 },
-    { lat: 0.011, lng: 0.012 },
-    { lat: -0.011, lng: -0.01 },
-  ];
-  const fallback = deslocamentos[indice % deslocamentos.length];
   const lat = Number(rede.latitude ?? rede.lat);
   const lng = Number(rede.longitude ?? rede.lng);
 
@@ -153,10 +145,8 @@ export function enriquecerRede(
     categoria: rede.categoria || "Saúde mental",
     endereco: rede.endereco || rede.local || "Endereço não informado",
     telefone: rede.telefone || rede.contato || "",
-    latitude:
-      Number.isFinite(lat) && lat !== 0 ? lat : base.lat + fallback.lat,
-    longitude:
-      Number.isFinite(lng) && lng !== 0 ? lng : base.lng + fallback.lng,
+    latitude: rede.latitude != null && Number.isFinite(lat) ? lat : null,
+    longitude: rede.longitude != null && Number.isFinite(lng) ? lng : null,
   };
 }
 
@@ -179,7 +169,7 @@ function montarEnderecoCurto(address = {}, displayName = "") {
 export async function buscarEnderecosPorTexto(
   texto,
   signal,
-  referencia = null
+  referencia = null,
 ) {
   const consulta = texto.trim();
   if (consulta.length < 3) return [];
@@ -197,13 +187,13 @@ export async function buscarEnderecosPorTexto(
     const delta = 0.18;
     params.set(
       "viewbox",
-      `${referencia.lng - delta},${referencia.lat + delta},${referencia.lng + delta},${referencia.lat - delta}`
+      `${referencia.lng - delta},${referencia.lat + delta},${referencia.lng + delta},${referencia.lat - delta}`,
     );
   }
 
   const resposta = await fetch(
     `https://nominatim.openstreetmap.org/search?${params.toString()}`,
-    { signal }
+    { signal },
   );
   if (!resposta.ok) return [];
 
@@ -234,7 +224,7 @@ export async function buscarEnderecoPorCoordenada(lat, lng, signal) {
 
   const resposta = await fetch(
     `https://nominatim.openstreetmap.org/reverse?${params.toString()}`,
-    { signal }
+    { signal },
   );
   if (!resposta.ok) return null;
 

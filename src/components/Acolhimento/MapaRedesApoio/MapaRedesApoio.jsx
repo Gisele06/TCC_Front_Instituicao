@@ -53,12 +53,20 @@ function MapaRedesApoio({
   aoEscolherPonto,
   localizacaoUsuario = null,
   carregandoEndereco = false,
+  candidatos = [],
+  aoSelecionarCandidato,
+  aoMudarCentro,
+  candidatoSelecionadoId = null,
+  pontoArrastavel = true,
   className = "",
 }) {
   const containerRef = useRef(null);
   const mapaRef = useRef(null);
   const camadaMarcadoresRef = useRef(null);
   const marcadorUsuarioRef = useRef(null);
+  const camadaCandidatosRef = useRef(null);
+  const aoMudarCentroRef = useRef(aoMudarCentro);
+  aoMudarCentroRef.current = aoMudarCentro;
   const centralizouUsuarioRef = useRef(false);
   const aoEscolherPontoRef = useRef(aoEscolherPonto);
   const [localizando, definirLocalizando] = useState(false);
@@ -94,8 +102,15 @@ function MapaRedesApoio({
 
     camadaMarcadoresRef.current = L.layerGroup().addTo(mapa);
     mapaRef.current = mapa;
+    camadaCandidatosRef.current = L.layerGroup().addTo(mapa);
+    const emitirCentro = () => {
+      const c = mapa.getCenter();
+      aoMudarCentroRef.current?.({ lat: c.lat, lng: c.lng });
+    };
+    mapa.on("moveend", emitirCentro);
+    emitirCentro();
     centralizouUsuarioRef.current = Boolean(
-      pontoSelecionado?.lat != null || localizacaoUsuario
+      pontoSelecionado?.lat != null || localizacaoUsuario,
     );
 
     if (modo === "selecao") {
@@ -118,6 +133,7 @@ function MapaRedesApoio({
       mapa.remove();
       mapaRef.current = null;
       camadaMarcadoresRef.current = null;
+      camadaCandidatosRef.current = null;
       marcadorUsuarioRef.current = null;
       centralizouUsuarioRef.current = false;
     };
@@ -140,7 +156,7 @@ function MapaRedesApoio({
           icon: criarIconeUsuario(),
           interactive: false,
           zIndexOffset: 50,
-        }
+        },
       ).addTo(mapa);
     }
 
@@ -186,6 +202,26 @@ function MapaRedesApoio({
     });
   }, [redes, redeSelecionadaId, modo, aoSelecionarRede]);
 
+  // Resultados externos são uma camada separada: só se tornam rede após salvar.
+  useEffect(() => {
+    const camada = camadaCandidatosRef.current;
+    if (!camada || modo !== "selecao") return;
+    camada.clearLayers();
+    candidatos.forEach((rede) => {
+      if (rede.id === candidatoSelecionadoId) return;
+      const estilo = obterEstiloCategoria(rede.categoria);
+      const marcador = L.marker([rede.latitude, rede.longitude], {
+        icon: criarIconeLeaflet({ sigla: estilo.sigla, cor: estilo.cor }),
+        bubblingMouseEvents: false,
+      });
+      const rotulo = document.createElement("span");
+      rotulo.textContent = rede.nome;
+      marcador.bindTooltip(rotulo);
+      marcador.on("click", () => aoSelecionarCandidato?.(rede));
+      marcador.addTo(camada);
+    });
+  }, [candidatos, modo, aoSelecionarCandidato, candidatoSelecionadoId]);
+
   // Centraliza suavemente ao selecionar uma rede na lista
   useEffect(() => {
     const mapa = mapaRef.current;
@@ -210,7 +246,7 @@ function MapaRedesApoio({
 
     const estilo = obterEstiloCategoria(categoriaPonto);
     const marcador = L.marker([pontoSelecionado.lat, pontoSelecionado.lng], {
-      draggable: true,
+      draggable: pontoArrastavel,
       icon: criarIconeLeaflet({
         sigla: estilo.sigla,
         cor: estilo.cor,
@@ -234,9 +270,15 @@ function MapaRedesApoio({
       {
         duration: 0.55,
         easeLinearity: 0.25,
-      }
+      },
     );
-  }, [pontoSelecionado?.lat, pontoSelecionado?.lng, categoriaPonto, modo]);
+  }, [
+    pontoSelecionado?.lat,
+    pontoSelecionado?.lng,
+    categoriaPonto,
+    modo,
+    pontoArrastavel,
+  ]);
 
   function darZoom(delta) {
     const mapa = mapaRef.current;
@@ -255,9 +297,7 @@ function MapaRedesApoio({
     const destino = coords || localizacaoUsuario || COORDENADA_PADRAO;
     mapa.flyTo([destino.lat, destino.lng], 15, { duration: 0.65 });
 
-    if (modo === "selecao" && coords) {
-      aoEscolherPonto?.({ lat: coords.lat, lng: coords.lng, origem: "mapa" });
-    }
+    // Centralizar não seleciona nem altera uma rede cadastrada.
   }
 
   return (
@@ -274,7 +314,12 @@ function MapaRedesApoio({
           aria-label="Centralizar na minha localização"
           onClick={centralizarLocalizacao}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
             <circle cx="12" cy="12" r="4" />
             <circle cx="12" cy="12" r="8.5" strokeDasharray="3 3" />
           </svg>
@@ -289,7 +334,13 @@ function MapaRedesApoio({
           aria-label="Aproximar mapa"
           onClick={() => darZoom(1)}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          >
             <line x1="12" y1="6" x2="12" y2="18" />
             <line x1="6" y1="12" x2="18" y2="12" />
           </svg>
@@ -302,7 +353,13 @@ function MapaRedesApoio({
           aria-label="Afastar mapa"
           onClick={() => darZoom(-1)}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          >
             <line x1="6" y1="12" x2="18" y2="12" />
           </svg>
         </button>
@@ -313,7 +370,9 @@ function MapaRedesApoio({
           {carregandoEndereco
             ? "Buscando endereço no mapa..."
             : pontoSelecionado
-              ? "Clique no mapa ou arraste o pino para ajustar"
+              ? pontoArrastavel
+                ? "Clique no mapa ou arraste o pino para ajustar"
+                : "Local importado: coordenadas do OpenStreetMap"
               : "Clique no mapa para marcar a localização"}
         </div>
       )}

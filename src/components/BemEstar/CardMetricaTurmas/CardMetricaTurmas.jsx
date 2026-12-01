@@ -85,7 +85,7 @@ function formatarDiaMes(data) {
 function gerarDatasParaQuantidade(
   quantidade,
   totalDias,
-  dataFinal = new Date(2026, 7, 3)
+  dataFinal = new Date(2026, 7, 3),
 ) {
   if (quantidade <= 1) return [formatarDiaMes(dataFinal)];
   const passo = totalDias / (quantidade - 1);
@@ -117,7 +117,7 @@ function montarPontosPorPeriodo(valoresBase = [], datasBase = [], periodo) {
       data: datas[i],
       valor: Math.max(
         0,
-        Math.min(100, Math.round(valor * (0.86 + (i % 3) * 0.08)))
+        Math.min(100, Math.round(valor * (0.86 + (i % 3) * 0.08))),
       ),
     }));
   }
@@ -139,8 +139,9 @@ function CardMetricaTurmas({
   definirMetricaAtiva,
   metrica,
   datasDoGrafico,
+  periodo,
+  definirPeriodo,
 }) {
-  const [periodo, definirPeriodo] = useState("30d");
   const [menuPeriodoAberto, definirMenuPeriodoAberto] = useState(false);
   const [indiceHover, definirIndiceHover] = useState(null);
   const [dimensoes, definirDimensoes] = useState({ largura: 0, altura: 0 });
@@ -149,8 +150,10 @@ function CardMetricaTurmas({
   const periodoRef = useRef(null);
 
   const dados = useMemo(
-    () => metrica?.periodos?.[periodo] || montarPontosPorPeriodo(metrica?.valores, datasDoGrafico, periodo),
-    [metrica, datasDoGrafico, periodo]
+    () =>
+      metrica?.periodos?.[periodo] ||
+      montarPontosPorPeriodo(metrica?.valores, datasDoGrafico, periodo),
+    [metrica, datasDoGrafico, periodo],
   );
 
   const periodoAtual =
@@ -166,7 +169,7 @@ function CardMetricaTurmas({
         definirDimensoes((atual) =>
           atual.largura === largura && atual.altura === altura
             ? atual
-            : { largura, altura }
+            : { largura, altura },
         );
       }
     }
@@ -206,12 +209,9 @@ function CardMetricaTurmas({
   const margem = { topo: 10, direita: 10, baixo: 26, esquerda: 36 };
   const larguraPlot = Math.max(
     0,
-    dimensoes.largura - margem.esquerda - margem.direita
+    dimensoes.largura - margem.esquerda - margem.direita,
   );
-  const alturaPlot = Math.max(
-    0,
-    dimensoes.altura - margem.topo - margem.baixo
-  );
+  const alturaPlot = Math.max(0, dimensoes.altura - margem.topo - margem.baixo);
 
   const geometria = useMemo(() => {
     if (!dados.length || larguraPlot <= 0 || alturaPlot <= 0) {
@@ -275,7 +275,8 @@ function CardMetricaTurmas({
     definirIndiceHover(maisProximo);
   }
 
-  const pontoHover = indiceHover !== null ? geometria.pontos[indiceHover] : null;
+  const pontoHover =
+    indiceHover !== null ? geometria.pontos[indiceHover] : null;
   const tooltipNaEsquerda =
     indiceHover !== null && indiceHover >= Math.max(1, dados.length - 2);
   const gradienteId = `turmas-area-${metrica.valor}`;
@@ -313,11 +314,15 @@ function CardMetricaTurmas({
         <div className="turmas-metrica-cartao">
           <section className="turmas-resumo">
             <div className="turmas-resumo-anel">
-              <AnelDeProgresso
-                valor={metrica.percentual}
-                tamanho={176}
-                tamanhoDaFonte={46}
-              />
+              {metrica.percentual == null ? (
+                <p>Sem amostra suficiente</p>
+              ) : (
+                <AnelDeProgresso
+                  valor={metrica.percentual}
+                  tamanho={176}
+                  tamanhoDaFonte={46}
+                />
+              )}
             </div>
             <div className="turmas-resumo-rodape">
               <strong className="turmas-resumo-variacao">
@@ -408,9 +413,23 @@ function CardMetricaTurmas({
                   aria-label={`Gráfico de evolução de ${metrica.titulo}`}
                 >
                   <defs>
-                    <linearGradient id={gradienteId} x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={COR_CURVA} stopOpacity="0.24" />
-                      <stop offset="100%" stopColor={COR_CURVA} stopOpacity="0.02" />
+                    <linearGradient
+                      id={gradienteId}
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop
+                        offset="0%"
+                        stopColor={COR_CURVA}
+                        stopOpacity="0.24"
+                      />
+                      <stop
+                        offset="100%"
+                        stopColor={COR_CURVA}
+                        stopOpacity="0.02"
+                      />
                     </linearGradient>
                   </defs>
 
@@ -502,7 +521,9 @@ function CardMetricaTurmas({
                               : "middle"
                         }
                         className={`turmas-grafico-eixo-x${
-                          i === indiceHover ? " turmas-grafico-eixo-x--ativo" : ""
+                          i === indiceHover
+                            ? " turmas-grafico-eixo-x--ativo"
+                            : ""
                         }`}
                       >
                         {ponto.data}

@@ -107,7 +107,9 @@
   font-weight: normal;
   -webkit-text-stroke: 0.5px #153532;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease;
 }
 
 .evento-perguntas-switch-btn:hover,
@@ -261,7 +263,9 @@
   box-shadow: 0 2px 5px rgb(18 51 48 / 4%);
   flex-shrink: 0;
   box-sizing: border-box;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .evento-pergunta-card--respondida {
@@ -400,7 +404,9 @@
   -webkit-text-stroke: 0.45px #153532;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .evento-pergunta-acao:hover,

@@ -1,3 +1,4 @@
+import { catalogo } from "../../../js/integracao/dados.js";
 import { useState } from "react";
 import Input from "../../Gerais/Input/Input.jsx";
 import CabecalhoEditor from "../CabecalhoEditor/CabecalhoEditor.jsx";
@@ -6,6 +7,9 @@ import "./EditorCurso.css";
 
 function EditorCurso({ existente, aoVoltar, aoSalvar, aoExcluir }) {
   const [nome, definirNome] = useState(existente?.nome ?? "");
+  const [tipoCursoId, definirTipoCursoId] = useState(
+    existente?.tipoCursoId || "",
+  );
   const [erro, definirErro] = useState("");
 
   function enviarFormulario(evento) {
@@ -13,7 +17,7 @@ function EditorCurso({ existente, aoVoltar, aoSalvar, aoExcluir }) {
     definirErro("");
 
     const nomeLimpo = nome.trim();
-    if (!nomeLimpo) {
+    if (!nomeLimpo || !tipoCursoId) {
       definirErro("Informe o nome do curso.");
       return;
     }
@@ -21,6 +25,7 @@ function EditorCurso({ existente, aoVoltar, aoSalvar, aoExcluir }) {
     aoSalvar({
       ...(existente?.id ? { id: existente.id } : {}),
       nome: nomeLimpo,
+      tipoCursoId,
     });
   }
 
@@ -59,6 +64,24 @@ function EditorCurso({ existente, aoVoltar, aoSalvar, aoExcluir }) {
                 comprimentoMaximo={80}
                 obrigatorio
               />
+            </label>
+            <label className="academico-campo">
+              <span>
+                Tipo de curso <em>•</em>
+              </span>
+              <Input
+                tipo="selecao"
+                nome="tipoCursoId"
+                valor={tipoCursoId}
+                aoAlterar={(e) => definirTipoCursoId(e.target.value)}
+              >
+                <option value="">Selecione</option>
+                {catalogo("tipos_curso").map((t) => (
+                  <option key={t.id} value={String(t.id)}>
+                    {t.nome || t.tipo}
+                  </option>
+                ))}
+              </Input>
             </label>
           </section>
         </div>

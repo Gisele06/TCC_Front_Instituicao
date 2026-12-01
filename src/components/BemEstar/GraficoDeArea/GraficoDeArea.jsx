@@ -34,13 +34,24 @@ function GraficoDeArea({
 }) {
   const idBase = useId().replace(/:/g, "");
 
-  const desenhos = series.filter(serie => serie.valores.length).map((serie) => {
-    const passo = largura / Math.max(1, serie.valores.length - 1);
-    const pontos = serie.valores.map((valor, indice) => [indice * passo, altura - valor]);
-    const linha = criarCurva(pontos);
-    const area = `${linha} L${largura},${altura} L0,${altura} Z`;
-    return { serie, linha, area, primeiro: serie.valores[0], ultimo: serie.valores[serie.valores.length - 1] };
-  });
+  const desenhos = series
+    .filter((serie) => serie.valores.length)
+    .map((serie) => {
+      const passo = largura / Math.max(1, serie.valores.length - 1);
+      const pontos = serie.valores.map((valor, indice) => [
+        indice * passo,
+        altura - valor,
+      ]);
+      const linha = criarCurva(pontos);
+      const area = `${linha} L${largura},${altura} L0,${altura} Z`;
+      return {
+        serie,
+        linha,
+        area,
+        primeiro: serie.valores[0],
+        ultimo: serie.valores[serie.valores.length - 1],
+      };
+    });
 
   return (
     <div className={"bloom-grafico " + className}>
@@ -55,24 +66,58 @@ function GraficoDeArea({
 
         <div className="bloom-grafico-area">
           {marcasDoEixoY.map((marca) => (
-            <span key={marca} className="bloom-grafico-grade" style={{ top: `${100 - marca}%` }} aria-hidden="true" />
+            <span
+              key={marca}
+              className="bloom-grafico-grade"
+              style={{ top: `${100 - marca}%` }}
+              aria-hidden="true"
+            />
           ))}
 
-          <svg viewBox={`0 0 ${largura} ${altura}`} preserveAspectRatio="none" role="img" aria-label="Gráfico de evolução">
+          <svg
+            viewBox={`0 0 ${largura} ${altura}`}
+            preserveAspectRatio="none"
+            role="img"
+            aria-label="Gráfico de evolução"
+          >
             <defs>
               {desenhos.map(({ serie }) => (
-                <linearGradient key={serie.id} id={`${idBase}-${serie.id}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={serie.cor} stopOpacity={opacidadeDoPreenchimento} />
-                  <stop offset="100%" stopColor={serie.cor} stopOpacity={opacidadeDoPreenchimento * 0.14} />
+                <linearGradient
+                  key={serie.id}
+                  id={`${idBase}-${serie.id}`}
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop
+                    offset="0%"
+                    stopColor={serie.cor}
+                    stopOpacity={opacidadeDoPreenchimento}
+                  />
+                  <stop
+                    offset="100%"
+                    stopColor={serie.cor}
+                    stopOpacity={opacidadeDoPreenchimento * 0.14}
+                  />
                 </linearGradient>
               ))}
             </defs>
 
             {desenhos.map(({ serie, area }) => (
-              <path key={`${serie.id}-area`} d={area} fill={`url(#${idBase}-${serie.id})`} />
+              <path
+                key={`${serie.id}-area`}
+                d={area}
+                fill={`url(#${idBase}-${serie.id})`}
+              />
             ))}
             {desenhos.map(({ serie, linha }) => (
-              <path key={`${serie.id}-linha`} className="bloom-grafico-linha" d={linha} stroke={serie.cor} />
+              <path
+                key={`${serie.id}-linha`}
+                className="bloom-grafico-linha"
+                d={linha}
+                stroke={serie.cor}
+              />
             ))}
           </svg>
 

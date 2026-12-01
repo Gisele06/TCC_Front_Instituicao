@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { publico } from "../../js/integracao/api.js";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Input from "../../components/Gerais/Input/Input.jsx";
 import LayoutAutenticacao from "../../components/Login/LayoutAutenticacao/LayoutAutenticacao.jsx";
@@ -179,14 +180,55 @@ function Cadastro({ aoVoltar }) {
     email: "",
     cargo: "coordenadora",
     instituicao: "",
-    segmento: "tecnico",
+    segmento: "",
     telefone: "",
-    estado: "São Paulo",
-    cidade: "Jandira",
+    estado: "",
+    cidade: "",
     senha: "",
     confirmarSenha: "",
   });
   const [erro, definirErro] = useState("");
+  const [segmentos, setSegmentos] = useState([]),
+    [estados, setEstados] = useState([]),
+    [cidades, setCidades] = useState([]);
+  useEffect(() => {
+    let ativo = true;
+    Promise.all([
+      publico("/catalogos/segmentos"),
+      publico("/catalogos/ibge/estados"),
+    ])
+      .then(([s, e]) => {
+        if (ativo) {
+          setSegmentos(s.segmentos || []);
+          setEstados(e.estados || []);
+        }
+      })
+      .catch((e) => {
+        if (ativo) definirErro(e.message);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, []);
+  useEffect(() => {
+    let ativo = true;
+    setCidades([]);
+    if (dados.estado)
+      publico(
+        "/catalogos/ibge/estados/" +
+          encodeURIComponent(dados.estado) +
+          "/municipios",
+      )
+        .then((d) => {
+          if (ativo) setCidades(d.municipios || []);
+        })
+        .catch((e) => {
+          if (ativo) definirErro(e.message);
+        });
+    return () => {
+      ativo = false;
+    };
+  }, [dados.estado]);
 
   function atualizar(campo, valor) {
     definirDados((anteriores) => ({
@@ -431,10 +473,12 @@ function Cadastro({ aoVoltar }) {
                           }
                           obrigatorio
                         >
-                          <option value="tecnico">Técnico</option>
-                          <option value="medio">Ensino Médio</option>
-                          <option value="superior">Ensino Superior</option>
-                          <option value="pos-graduacao">Pós-graduação</option>
+                          <option value="">Selecione</option>
+                          {segmentos.map((t) => (
+                            <option key={t.id} value={String(t.id)}>
+                              {t.segmento}
+                            </option>
+                          ))}
                         </Input>
 
                         <Input
@@ -462,15 +506,21 @@ function Cadastro({ aoVoltar }) {
                           tipo="selecao"
                           id="estado"
                           valor={dados.estado}
-                          aoAlterar={(evento) =>
-                            atualizar("estado", evento.target.value)
-                          }
+                          aoAlterar={(evento) => (
+                            atualizar("estado", evento.target.value),
+                            atualizar("cidade", "")
+                          )}
                           obrigatorio
                         >
-                          <option>São Paulo</option>
-                          <option>Rio de Janeiro</option>
-                          <option>Minas Gerais</option>
-                          <option>Paraná</option>
+                          <option value="">Selecione</option>
+                          {estados.map((t) => (
+                            <option
+                              key={t.codigo_ibge}
+                              value={String(t.codigo_ibge)}
+                            >
+                              {t.nome}
+                            </option>
+                          ))}
                         </Input>
 
                         <Input
@@ -485,10 +535,15 @@ function Cadastro({ aoVoltar }) {
                           }
                           obrigatorio
                         >
-                          <option>Jandira</option>
-                          <option>São Paulo</option>
-                          <option>Osasco</option>
-                          <option>Barueri</option>
+                          <option value="">Selecione</option>
+                          {cidades.map((t) => (
+                            <option
+                              key={t.codigo_ibge}
+                              value={String(t.codigo_ibge)}
+                            >
+                              {t.nome}
+                            </option>
+                          ))}
                         </Input>
                       </div>
                     </>

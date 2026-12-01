@@ -1,11 +1,12 @@
 import { dadosReais } from "../../../js/integracao/avaliacoes.js";
 import { obterTurmasIniciais } from "../../../js/Rotas_ACADEMICO/rotas_ACADEMICO.js";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import CardFiltroTurmas from "../../../components/BemEstar/CardFiltroTurmas/CardFiltroTurmas.jsx";
 import CardMetricaTurmas from "../../../components/BemEstar/CardMetricaTurmas/CardMetricaTurmas.jsx";
 import Painel from "../../../components/BemEstar/Painel/Painel.jsx";
 import {
   obterMetricas,
+  carregarMetrica,
   obterCursos,
   obterDatasDoGrafico,
 } from "../../../js/Rotas_BEM_ESTAR/rotas_BEM_ESTAR.js";
@@ -19,19 +20,39 @@ const abasDosFiltros = [
 
 function Turmas() {
   const datasDoGrafico = obterDatasDoGrafico();
-  const real=dadosReais();
-  const cursos = real ? obterTurmasIniciais().map(t=>({...t,turmas:1})) : obterCursos();
+  const real = dadosReais();
+  const cursos = real
+    ? obterTurmasIniciais().map((t) => ({ ...t, turmas: 1 }))
+    : obterCursos();
 
   const [metricaAtiva, definirMetricaAtiva] = useState("sobrecarga");
   const [abaDosFiltros, definirAbaDosFiltros] = useState("pesquisar");
   const [busca, definirBusca] = useState("");
   const [selecionados, definirSelecionados] = useState([]);
 
-  const metricas = obterMetricas(real?selecionados:[]).map(item=>({...item,icone:iconesBemEstar[item.icone]}));
-  const metrica = !real && selecionados.length ? null : metricas.find((item) => item.valor === metricaAtiva) ?? metricas[0];
+  const [periodo, definirPeriodo] = useState("30d");
+  const [erro, definirErro] = useState("");
+  useEffect(() => {
+    let ativo = true;
+    definirErro("");
+    carregarMetrica(metricaAtiva, selecionados, periodo).catch((e) => {
+      if (ativo) definirErro(e.message);
+    });
+    return () => {
+      ativo = false;
+    };
+  }, [metricaAtiva, selecionados, periodo]);
+  const metricas = obterMetricas(real ? selecionados : [], periodo).map(
+    (item) => ({ ...item, icone: iconesBemEstar[item.icone] }),
+  );
+  const metrica =
+    !real && selecionados.length
+      ? null
+      : (metricas.find((item) => item.valor === metricaAtiva) ?? metricas[0]);
 
   const cursosVisiveis = cursos.filter((curso) => {
-    if (abaDosFiltros === "selecionados") return selecionados.includes(curso.id);
+    if (abaDosFiltros === "selecionados")
+      return selecionados.includes(curso.id);
     return curso.nome.toLowerCase().includes(busca.trim().toLowerCase());
   });
 
@@ -39,12 +60,13 @@ function Turmas() {
     definirSelecionados((atuais) =>
       atuais.includes(id)
         ? atuais.filter((item) => item !== id)
-        : [...atuais, id]
+        : [...atuais, id],
     );
   }
 
   return (
     <div className="turmas-grade">
+      {erro && <p role="alert">{erro}</p>}
       {metrica ? (
         <CardMetricaTurmas
           metricas={metricas}
@@ -52,6 +74,8 @@ function Turmas() {
           definirMetricaAtiva={definirMetricaAtiva}
           metrica={metrica}
           datasDoGrafico={datasDoGrafico}
+          periodo={periodo}
+          definirPeriodo={definirPeriodo}
         />
       ) : (
         <Painel className="turmas-painel-vazio">

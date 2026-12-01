@@ -1,6 +1,16 @@
 export const meses = [
-  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
-  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+  "Janeiro",
+  "Fevereiro",
+  "Março",
+  "Abril",
+  "Maio",
+  "Junho",
+  "Julho",
+  "Agosto",
+  "Setembro",
+  "Outubro",
+  "Novembro",
+  "Dezembro",
 ];
 
 export function criarSemanas(ano, mes) {
@@ -21,7 +31,10 @@ export function criarSemanas(ano, mes) {
       const posicao = semana * 7 + coluna;
 
       if (posicao < primeiroDia) {
-        dias.push({ dia: diasNoMesAnterior - primeiroDia + posicao + 1, outroMes: true });
+        dias.push({
+          dia: diasNoMesAnterior - primeiroDia + posicao + 1,
+          outroMes: true,
+        });
       } else if (diaAtual <= diasNoMes) {
         dias.push({ dia: diaAtual });
         diaAtual += 1;
@@ -42,19 +55,40 @@ export function formatarData(data) {
   const ano = Number(partesDaData[0]);
   const mes = Number(partesDaData[1]);
   const dia = Number(partesDaData[2]);
-  const nomesDosMeses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  const nomesDosMeses = [
+    "jan",
+    "fev",
+    "mar",
+    "abr",
+    "mai",
+    "jun",
+    "jul",
+    "ago",
+    "set",
+    "out",
+    "nov",
+    "dez",
+  ];
   return `${dia} ${nomesDosMeses[mes - 1]} ${ano}`;
 }
 
-export function dataLocal(data = new Date()) { return `${data.getFullYear()}-${String(data.getMonth()+1).padStart(2,'0')}-${String(data.getDate()).padStart(2,'0')}`; }
+export function dataLocal(data = new Date()) {
+  return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, "0")}-${String(data.getDate()).padStart(2, "0")}`;
+}
 export function ocorreNaData(registro, data) {
   if (registro.oculto || !registro.data || data < registro.data) return false;
   if (data === registro.data) return true;
-  const inicio = new Date(registro.data+'T12:00:00'), dia = new Date(data+'T12:00:00');
+  const inicio = new Date(registro.data + "T12:00:00"),
+    dia = new Date(data + "T12:00:00");
   const r = registro.recorrencia;
-  if (['diaria','Todo dia'].includes(r)) return true;
-  if (['semanal','Toda semana'].includes(r)) return inicio.getDay() === dia.getDay();
-  if (['mensal','Todo mês'].includes(r)) return inicio.getDate() === dia.getDate();
-  if (r === 'anual') return inicio.getMonth() === dia.getMonth() && inicio.getDate() === dia.getDate();
+  if (["diaria", "Todo dia"].includes(r)) return true;
+  if (["semanal", "Toda semana"].includes(r))
+    return inicio.getDay() === dia.getDay();
+  if (["mensal", "Todo mês"].includes(r))
+    return inicio.getDate() === dia.getDate();
+  if (r === "anual")
+    return (
+      inicio.getMonth() === dia.getMonth() && inicio.getDate() === dia.getDate()
+    );
   return false;
 }

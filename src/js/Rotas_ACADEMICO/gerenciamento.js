@@ -25,35 +25,49 @@ export const iconesDeSala = [
   { id: "flor", nome: "Acolhimento", imagem: iconeFlor },
 ];
 
-export function criarHorario(id, materiaId = "mat-matematica", salaId = "sala-b09") {
-  return { id, materiaId, dias: [...diasDaSemana], inicio: "08:00", fim: "09:00", salaId };
+export function criarHorario(id, materiaId = "", salaId = "") {
+  return {
+    id,
+    materiaId,
+    dias: [...diasDaSemana],
+    inicio: "08:00",
+    fim: "09:00",
+    salaId,
+  };
 }
 
 export function criarId(prefixo) {
-  return prefixo + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+  return (
+    prefixo +
+    "-" +
+    Date.now().toString(36) +
+    "-" +
+    Math.random().toString(36).slice(2, 7)
+  );
 }
 
 export function textoNormalizado(texto) {
-  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+  return String(texto ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("pt-BR");
 }
 
-export function filtrarItens(
-  itens,
-  busca,
-  filtro,
-  campos,
-) {
+export function filtrarItens(itens, busca, filtro, campos) {
   const termo = textoNormalizado(busca.trim());
   return itens.filter((item) => {
-    const correspondeStatus = filtro === "todas" || (filtro === "ativas" ? item.ativa : !item.ativa);
-    const correspondeBusca = !termo || campos(item).some((campo) => textoNormalizado(campo).includes(termo));
+    const correspondeStatus =
+      filtro === "todas" || (filtro === "ativas" ? item.ativa : !item.ativa);
+    const correspondeBusca =
+      !termo ||
+      campos(item).some((campo) => textoNormalizado(campo).includes(termo));
     return correspondeStatus && correspondeBusca;
   });
 }
 
 export function atualizarLista(atuais, item) {
   return atuais.some((registro) => registro.id === item.id)
-    ? atuais.map((registro) => registro.id === item.id ? item : registro)
+    ? atuais.map((registro) => (registro.id === item.id ? item : registro))
     : [item, ...atuais];
 }
 
@@ -64,5 +78,3 @@ export function nomeDoCurso(id) {
 export function iconeDeSala(id) {
   return iconesDeSala.find((icone) => icone.id === id)?.imagem ?? iconeFormacao;
 }
-
-

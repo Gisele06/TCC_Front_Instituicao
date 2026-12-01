@@ -25,13 +25,26 @@ function CalendarioBase({
   return (
     <div className={`bloom-pequeno-calendario ${className}`}>
       <div className="bloom-pequeno-calendario-titulo">
-        <Icone icone={iconeDoTitulo} rotulo="calendario" tamanho={tamanhoDoIconeDoTitulo} />
+        <Icone
+          icone={iconeDoTitulo}
+          rotulo="calendario"
+          tamanho={tamanhoDoIconeDoTitulo}
+        />
         <h2>{titulo}</h2>
       </div>
 
       <div className="bloom-pequeno-calendario-navegacao">
-        <button type="button" className="bloom-pequeno-calendario-anterior" onClick={aoVoltarMes} disabled={!aoVoltarMes}>
-          <Icone icone={iconeAnterior ? iconeAnterior : iconeProximo} rotulo=">" tamanho={14} />
+        <button
+          type="button"
+          className="bloom-pequeno-calendario-anterior"
+          onClick={aoVoltarMes}
+          disabled={!aoVoltarMes}
+        >
+          <Icone
+            icone={iconeAnterior ? iconeAnterior : iconeProximo}
+            rotulo=">"
+            tamanho={14}
+          />
         </button>
         <span>{mesExibido}</span>
         <button type="button" onClick={aoAvancarMes} disabled={!aoAvancarMes}>
@@ -41,7 +54,10 @@ function CalendarioBase({
 
       <div className="bloom-pequeno-calendario-grade">
         {diasDaSemana.map((diaDaSemana) => (
-          <span key={diaDaSemana} className="bloom-pequeno-calendario-dia-semana">
+          <span
+            key={diaDaSemana}
+            className="bloom-pequeno-calendario-dia-semana"
+          >
             {diaDaSemana}
           </span>
         ))}
@@ -50,9 +66,12 @@ function CalendarioBase({
           semana.map((item, indiceDoDia) => {
             let classesDoDia = "bloom-pequeno-calendario-dia";
             if (item.outroMes) classesDoDia += " estado-outro-mes";
-            if (!item.outroMes && item.dia === diaDeHoje) classesDoDia += " estado-hoje";
-            if (!item.outroMes && item.dia === diaSelecionado) classesDoDia += " estado-selecionado";
-            const temEvento = !item.outroMes && diasComEvento.includes(item.dia);
+            if (!item.outroMes && item.dia === diaDeHoje)
+              classesDoDia += " estado-hoje";
+            if (!item.outroMes && item.dia === diaSelecionado)
+              classesDoDia += " estado-selecionado";
+            const temEvento =
+              !item.outroMes && diasComEvento.includes(item.dia);
 
             return (
               <button
@@ -63,10 +82,12 @@ function CalendarioBase({
                 disabled={!aoSelecionarDia || item.outroMes}
               >
                 {String(item.dia).padStart(2, "0")}
-                {temEvento && <span className="bloom-pequeno-calendario-ponto"></span>}
+                {temEvento && (
+                  <span className="bloom-pequeno-calendario-ponto"></span>
+                )}
               </button>
             );
-          })
+          }),
         )}
       </div>
 
@@ -78,12 +99,20 @@ function CalendarioBase({
 
         {eventos.map((evento) => (
           <div key={evento.id} className="bloom-pequeno-calendario-evento">
-            <span className="bloom-pequeno-calendario-evento-horario">{evento.horario}</span>
+            <span className="bloom-pequeno-calendario-evento-horario">
+              {evento.horario}
+            </span>
             <div className="bloom-pequeno-calendario-evento-corpo">
               <span>{evento.titulo}</span>
               <div className="bloom-pequeno-calendario-evento-detalhe">
-                <span className="bloom-pequeno-calendario-evento-categoria">{evento.categoria}</span>
-                {evento.local && <span className="bloom-pequeno-calendario-evento-local">{evento.local}</span>}
+                <span className="bloom-pequeno-calendario-evento-categoria">
+                  {evento.categoria}
+                </span>
+                {evento.local && (
+                  <span className="bloom-pequeno-calendario-evento-local">
+                    {evento.local}
+                  </span>
+                )}
               </div>
             </div>
             <Icone icone={iconeProximo} rotulo=">" tamanho={14} />

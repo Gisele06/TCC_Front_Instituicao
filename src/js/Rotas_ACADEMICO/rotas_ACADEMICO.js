@@ -1,17 +1,21 @@
-import api from "../_cache/apiOffline.js";
-export function obterCursosDisponiveis() { return api.get("cursosAcademicos"); }
-export function obterSalasIniciais() { return api.get("salas"); }
-export function obterMateriasIniciais() { return api.get("materias"); }
-export function obterTurmasIniciais() { return api.get("turmas"); }
-export function cadastrarSala(dados) { return api.post("salas", dados); }
-export function atualizarSala(id, dados) { return api.put("salas", id, dados); }
-export function excluirSala(id) { if (obterTurmasIniciais().some(t=>t.horarios.some(h=>h.salaId===id))) throw new Error("Remova os horários vinculados a esta sala antes de excluí-la."); return api.delete("salas", id); }
-export function cadastrarTurma(dados) { return api.post("turmas", dados); }
-export function atualizarTurma(id, dados) { return api.put("turmas", id, dados); }
-export function excluirTurma(id) { return api.delete("turmas", id); }
-export function cadastrarMateria(dados) { return api.post("materias", dados); }
-export function atualizarMateria(id, dados) { return api.put("materias", id, dados); }
-export function excluirMateria(id) { if (obterTurmasIniciais().some(t=>t.horarios.some(h=>h.materiaId===id))) throw new Error("Remova os horários vinculados a esta matéria antes de excluí-la."); return api.delete("materias", id); }
-export function cadastrarCurso(dados) { return api.post("cursosAcademicos", dados); }
-export function atualizarCurso(id, dados) { return api.put("cursosAcademicos", id, dados); }
-export function excluirCurso(id) { if (obterMateriasIniciais().some(m=>m.cursos.includes(id)) || obterTurmasIniciais().some(t=>t.cursoId===id)) throw new Error("Remova as matérias e turmas vinculadas ao curso antes de excluí-lo."); return api.delete("cursosAcademicos", id); }
+import { obter, salvar, remover } from "../integracao/dados.js";
+export const obterCursosDisponiveis = () => obter("cursosAcademicos");
+export const obterCurso = (id) => obter("cursosAcademicos", id);
+export const cadastrarCurso = (d) => salvar("cursosAcademicos", d);
+export const atualizarCurso = (id, d) => salvar("cursosAcademicos", d, id);
+export const excluirCurso = (id) => remover("cursosAcademicos", id);
+export const obterSalasIniciais = () => obter("salas");
+export const obterSala = (id) => obter("salas", id);
+export const cadastrarSala = (d) => salvar("salas", d);
+export const atualizarSala = (id, d) => salvar("salas", d, id);
+export const excluirSala = (id) => remover("salas", id);
+export const obterMateriasIniciais = () => obter("materias");
+export const obterMateria = (id) => obter("materias", id);
+export const cadastrarMateria = (d) => salvar("materias", d);
+export const atualizarMateria = (id, d) => salvar("materias", d, id);
+export const excluirMateria = (id) => remover("materias", id);
+export const obterTurmasIniciais = () => obter("turmas");
+export const obterTurma = (id) => obter("turmas", id);
+export const cadastrarTurma = (d) => salvar("turmas", d);
+export const atualizarTurma = (id, d) => salvar("turmas", d, id);
+export const excluirTurma = (id) => remover("turmas", id);

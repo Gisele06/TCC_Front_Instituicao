@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { inst } from "../../../js/integracao/api.js";
 import Input from "../../Gerais/Input/Input.jsx";
 import {
   obterMensagens,
@@ -12,14 +13,30 @@ import "./ChatDenuncia.css";
 
 function IconeExpandir({ expandido }) {
   return expandido ? (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <polyline points="4 14 10 14 10 20" />
       <polyline points="20 10 14 10 14 4" />
       <line x1="14" y1="10" x2="21" y2="3" />
       <line x1="3" y1="21" x2="10" y2="14" />
     </svg>
   ) : (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <polyline points="15 3 21 3 21 9" />
       <polyline points="9 21 3 21 3 15" />
       <line x1="21" y1="3" x2="14" y2="10" />
@@ -38,6 +55,71 @@ export default function ChatDenuncia({
   const [texto, definirTexto] = useState("");
   const mensagens = obterMensagens(denunciaId);
   const fimListaRef = useRef(null);
+  const [identidade, setIdentidade] = useState(null);
+  const [foto, setFoto] = useState(null);
+  const perfil =
+    identidade?.denunciaId === String(denunciaId) ? identidade.perfil : null;
+  const identificado = Boolean(perfil);
+  const nomeAluno = perfil?.nome || "Aluno";
+  const iniciais = nomeAluno
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+  useEffect(() => {
+    if (!denunciaId) return;
+    let ativo = true,
+      ocupado = false;
+    const atualizar = async () => {
+      if (ocupado) return;
+      ocupado = true;
+      try {
+        const d = (await inst(`/denuncias/${Number(denunciaId)}`)).denuncia;
+        if (ativo)
+          setIdentidade({
+            denunciaId: String(denunciaId),
+            perfil: d?.anonima === false ? d.aluno_identificado || null : null,
+          });
+      } catch {
+        if (ativo) setIdentidade(null);
+      } finally {
+        ocupado = false;
+      }
+    };
+    atualizar();
+    const timer = setInterval(atualizar, 8000);
+    return () => {
+      ativo = false;
+      clearInterval(timer);
+    };
+  }, [denunciaId]);
+  useEffect(() => {
+    setFoto(null);
+    if (!perfil?.possui_foto) return;
+    let ativo = true,
+      url = null;
+    inst(`/denuncias/${Number(denunciaId)}/foto-identificada`, { blob: true })
+      .then((blob) => {
+        if (ativo && blob?.size && /^image\//.test(blob.type)) {
+          url = URL.createObjectURL(blob);
+          setFoto({ denunciaId: String(denunciaId), perfilId: perfil.id, url });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      ativo = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [denunciaId, perfil?.id, perfil?.possui_foto]);
+  const fotoAluno =
+    identificado &&
+    foto?.denunciaId === String(denunciaId) &&
+    foto?.perfilId === perfil.id
+      ? foto.url
+      : null;
 
   useEffect(() => {
     const aoTeclar = (e) => {
@@ -53,11 +135,11 @@ export default function ChatDenuncia({
 
   if (denunciaId == null) return null;
 
-  const enviar = (e) => {
+  const enviar = async (e) => {
     e.preventDefault();
     if (!texto.trim()) return;
     try {
-      enviarMensagem(denunciaId, texto.trim());
+      await enviarMensagem(denunciaId, texto.trim());
     } catch (erro) {
       window.alert(erro.message);
       return;
@@ -68,7 +150,7 @@ export default function ChatDenuncia({
   return (
     <section
       className={`chat-anonimo${painelExpandido ? " chat-anonimo--expandido" : ""}`}
-      aria-label={`Chat anônimo da denúncia ${denunciaId}`}
+      aria-label={`Chat da denúncia ${denunciaId}`}
     >
       <header className="chat-cabecalho-barra">
         <button className="chat-voltar" onClick={aoFechar} type="button">
@@ -99,14 +181,16 @@ export default function ChatDenuncia({
 
       <div className="chat-titulo-bloco">
         <div className="chat-titulo-linha">
-          <h2>Chat anônimo</h2>
+          <h2>{identificado ? "Chat da denúncia" : "Chat anônimo"}</h2>
           {denuncia && (
             <span className="chat-denuncia-tag">#{denuncia.id}</span>
           )}
         </div>
         <p className="chat-protecao">
           <img src={iconeCadeado} alt="" />
-          Sua identidade permanece protegida
+          {identificado
+            ? "Identidade revelada pelo estudante"
+            : "A identidade do estudante permanece protegida"}
         </p>
       </div>
 
@@ -119,14 +203,32 @@ export default function ChatDenuncia({
           mensagens.map((mensagem) => (
             <div key={mensagem.id} className={`chat-linha ${mensagem.autor}`}>
               {mensagem.autor === "aluno" && (
-                <div className="chat-avatar aluno" aria-label="Aluno">
-                  <img src={iconePessoa} alt="Aluno" />
+                <div
+                  className={`chat-avatar aluno${identificado ? " chat-avatar-identificado" : ""}`}
+                  aria-label={nomeAluno}
+                >
+                  {fotoAluno ? (
+                    <img
+                      src={fotoAluno}
+                      alt={nomeAluno}
+                      onError={() => setFoto(null)}
+                    />
+                  ) : identificado ? (
+                    <span>{iniciais}</span>
+                  ) : (
+                    <img src={iconePessoa} alt="Aluno" />
+                  )}
                 </div>
               )}
 
               <div className="chat-balao">
                 <small>
-                  {mensagem.autor === "voce" ? "Você" : "Aluno"} -{" "}
+                  {mensagem.autor === "voce"
+                    ? "Você"
+                    : mensagem.autor === "aluno"
+                      ? nomeAluno
+                      : "Sistema"}{" "}
+                  -{" "}
                   {mensagem.data
                     ? new Date(mensagem.data).toLocaleDateString("pt-BR")
                     : "Hoje"}

@@ -1,21 +1,54 @@
-import { validarCredenciais, criarSessao, registrarUsuarioExterno, atualizarPerfilLocal } from '../_cache/usuarios.js';
-import { lerPublico, encerrarSessaoLocal, ler, gravar } from '../_cache/storage.js';
+import {
+  auth,
+  abrirSessao,
+  usuarioAtual,
+  encerrarSessao,
+  post,
+  patch,
+  inst,
+  enviarImagem,
+  consultarSessao,
+} from "../integracao/api.js";
+import { atualizarTudo, limparDados, notificar } from "../integracao/dados.js";
 export async function autenticarUsuario(email, senha) {
-  const usuario = await validarCredenciais(email, senha);
-  return usuario ? criarSessao(usuario) : false;
+  const u = await abrirSessao(
+    await auth(
+      "/login",
+      post({ email: String(email).trim().toLowerCase(), senha }),
+    ),
+  );
+  await atualizarTudo();
+  return u;
 }
-export function obterUsuarioLogado() { return lerPublico('sessao'); }
-export function sairDaConta() { encerrarSessaoLocal(); }
-export function obterAvisos() { return ler('avisos', { gerais: 0, acolhimento: 0 }); }
-export async function autenticarUsuarioGoogle(token) {
-  if (!token) throw new Error('Token Google ausente.');
-  const resposta = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${token}` } });
-  if (!resposta.ok) throw new Error('Não foi possível validar o acesso Google.');
-  const dados = await resposta.json();
-  if (!dados.email || !dados.email_verified || !dados.sub) throw new Error('Identidade Google não verificada.');
-  return registrarUsuarioExterno(dados);
+export const obterUsuarioLogado = usuarioAtual;
+export function sairDaConta() {
+  encerrarSessao();
+  limparDados();
+  return true;
 }
-
-export function atualizarPerfil(dados) { return atualizarPerfilLocal(dados); }
-
-export function marcarAvisosComoLidos(grupo) { const avisos = obterAvisos(); return gravar("avisos", {...avisos,[grupo]:0}); }
+export async function autenticarUsuarioGoogle(id_token) {
+  const u = await abrirSessao(
+    await auth("/login/social", post({ provider: "Google", id_token })),
+  );
+  await atualizarTudo();
+  return u;
+}
+export async function atualizarPerfil(d) {
+  const u = usuarioAtual();
+  if (!u) throw new Error("Sessão encerrada.");
+  if ((d.nome && d.nome !== u.nome) || (d.cargo && d.cargo !== u.cargo))
+    throw new Error(
+      "A API não oferece edição de nome/cargo da conta nesta tela.",
+    );
+  const payload = {};
+  if (d.instituicao && d.instituicao !== u.instituicao)
+    payload.nome = d.instituicao;
+  if (d.telefone !== undefined) payload.telefone = d.telefone;
+  if (d.foto) payload.logo = await enviarImagem(d.foto);
+  if (d.banner) payload.foto_da_unidade = await enviarImagem(d.banner);
+  if (Object.keys(payload).length) await inst("/instituicao", patch(payload));
+  await consultarSessao();
+  notificar();
+}
+export const obterAvisos = () => ({ gerais: 0, acolhimento: 0 });
+export const marcarAvisosComoLidos = () => false;

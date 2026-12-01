@@ -160,7 +160,8 @@
   left: 13px;
 }
 
-.turma-popover-horario.bloom-campo-popover--com-icone-esq .acesso-entrada-gatilho {
+.turma-popover-horario.bloom-campo-popover--com-icone-esq
+  .acesso-entrada-gatilho {
   padding-left: 38px;
 }
 
@@ -213,7 +214,9 @@
 
 .turma-materia-titulo-select .bloom-popover-seta {
   opacity: 0.35;
-  transition: opacity 0.15s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.15s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .turma-materia-titulo-select:hover .bloom-popover-seta,
@@ -386,7 +389,10 @@
   font-weight: normal;
   -webkit-text-stroke: 0.5px #153532;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .academico-dias button:hover {

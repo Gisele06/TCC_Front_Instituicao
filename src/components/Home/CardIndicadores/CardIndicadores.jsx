@@ -7,7 +7,11 @@ import iconePessoas from "../../../img/icones/pessoas.png";
 import iconeSetaCima from "../../../img/icones/seta-cima.png";
 import iconeCoracao from "../../../img/icones/coracao.png";
 
-const icones = { sorriso: iconeSorriso, pessoas: iconePessoas, coracao: iconeCoracao };
+const icones = {
+  sorriso: iconeSorriso,
+  pessoas: iconePessoas,
+  coracao: iconeCoracao,
+};
 
 function CardIndicadores() {
   const indicadores = obterIndicadoresHome();
