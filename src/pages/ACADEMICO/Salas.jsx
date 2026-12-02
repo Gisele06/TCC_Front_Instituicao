@@ -1,3 +1,4 @@
+import { usuarioAtual } from "../../js/integracao/api.js";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import TituloSecao from "../../components/Gerais/Cabecalho/TituloSecao/TituloSecao.jsx";
@@ -137,17 +138,29 @@ const ABAS_ACADEMICO = [
 ];
 
 function Salas() {
+  const administrador =
+    String(
+      usuarioAtual()?.tipo_perfil || usuarioAtual()?.perfilInstitucional || "",
+    ).toLowerCase() === "administrador";
   const [parametros] = useSearchParams();
   const [turmaCodigoModal, definirTurmaCodigoModal] = useState(null);
-  const [secao, definirSecao] = useState(
+  const [secaoSolicitada, definirSecao] = useState(
     parametros.get("novo") === "turmas" ? "turmas" : "salas",
   );
+  const secao =
+    !administrador && secaoSolicitada === "funcionarios"
+      ? "salas"
+      : secaoSolicitada;
   const [filtro, definirFiltro] = useState("todas");
   const [busca, definirBusca] = useState("");
-  const [editor, definirEditor] = useState(
+  const [editorSolicitado, definirEditor] = useState(
     parametros.get("novo") === "turmas" ? { secao: "turmas" } : null,
   );
-  const funcionarios = obterFuncionarios();
+  const editor =
+    !administrador && editorSolicitado?.secao === "funcionarios"
+      ? null
+      : editorSolicitado;
+  const funcionarios = administrador ? obterFuncionarios() : [];
 
   const salas = obterSalasIniciais();
   const turmas = obterTurmasIniciais();
@@ -223,6 +236,7 @@ function Salas() {
   );
 
   function mudarSecao(novaSecao) {
+    if (novaSecao === "funcionarios" && !administrador) return;
     definirSecao(novaSecao);
     definirFiltro("todas");
     definirBusca("");
@@ -419,7 +433,7 @@ function Salas() {
                 }
               />
             )}
-            {editor.secao === "funcionarios" && (
+            {administrador && editor.secao === "funcionarios" && (
               <EditorFuncionario
                 existente={itemFuncionario}
                 aoVoltar={() => definirEditor(null)}
@@ -436,13 +450,21 @@ function Salas() {
           <div className="academico-gerenciamento-container">
             <TituloSecao
               titulo="Gerenciamento"
-              subtitulo="Organize as salas, turmas, matérias, cursos e funcionários."
+              subtitulo={
+                administrador
+                  ? "Organize as salas, turmas, matérias, cursos e funcionários."
+                  : "Organize as salas, turmas, matérias e cursos."
+              }
             />
 
             <div className="academico-abas-faixa">
               <Abas
                 className="academico-abas"
-                itens={ABAS_ACADEMICO}
+                itens={
+                  administrador
+                    ? ABAS_ACADEMICO
+                    : ABAS_ACADEMICO.filter((a) => a.valor !== "funcionarios")
+                }
                 valor={secao}
                 aoMudar={mudarSecao}
               />
@@ -459,7 +481,7 @@ function Salas() {
                   className="academico-resumos"
                   aria-label={`Resumo de ${rotuloPlural}`}
                 >
-                  {secao === "funcionarios" ? (
+                  {administrador && secao === "funcionarios" ? (
                     <>
                       <Resumo
                         valor={String(funcionarios.length)}
@@ -521,7 +543,7 @@ function Salas() {
                     !mostrarCronograma ? " academico-layout-sem-cronograma" : ""
                   }`}
                 >
-                  {secao === "funcionarios" ? (
+                  {administrador && secao === "funcionarios" ? (
                     <CardFuncionarios
                       funcionarios={funcionariosFiltrados}
                       filtro={filtro}

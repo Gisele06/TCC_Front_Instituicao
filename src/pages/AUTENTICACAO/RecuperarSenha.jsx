@@ -6,6 +6,7 @@ import {
   validarRecuperacao,
   iniciarRecuperacao,
   redefinirSenha,
+  concluirAcessoFuncionario,
 } from "../../js/Rotas_RECUPERAR_SENHA/rotas_RECUPERAR_SENHA.js";
 import Botao from "../../components/Gerais/Botao/Botao.jsx";
 import RequisitosSenha from "../../components/Login/RequisitosSenha/RequisitosSenha.jsx";
@@ -165,16 +166,18 @@ function EtapasRecuperacao({ etapaAtual, aoSelecionarEtapa }) {
   );
 }
 
-function RecuperarSenha({ aoVoltar }) {
-  const [etapa, definirEtapa] = useState(1);
+function RecuperarSenha({ aoVoltar, acessoTemporario }) {
+  const [etapa, definirEtapa] = useState(acessoTemporario ? 2 : 1);
   const [direcao, definirDirecao] = useState(1);
-  const [email, definirEmail] = useState("");
+  const [email, definirEmail] = useState(acessoTemporario?.email || "");
   const [senha, definirSenha] = useState("");
   const [confirmarSenha, definirConfirmarSenha] = useState("");
   const [erro, definirErro] = useState("");
   const [codigo, definirCodigo] = useState("");
+  const [salvando, definirSalvando] = useState(false);
 
   function irParaEtapa(novaEtapa) {
+    if (acessoTemporario && novaEtapa === 1) return;
     definirErro("");
     definirDirecao(novaEtapa >= etapa ? 1 : -1);
     definirEtapa(novaEtapa);
@@ -182,7 +185,7 @@ function RecuperarSenha({ aoVoltar }) {
 
   function voltarEtapa() {
     definirErro("");
-    if (etapa === 2) {
+    if (etapa === 2 && !acessoTemporario) {
       irParaEtapa(1);
     } else {
       aoVoltar();
@@ -191,6 +194,7 @@ function RecuperarSenha({ aoVoltar }) {
 
   async function avancar(evento) {
     evento.preventDefault();
+    if (salvando) return;
 
     if (etapa === 1) {
       try {
@@ -213,15 +217,16 @@ function RecuperarSenha({ aoVoltar }) {
         definirErro("As senhas não coincidem. Verifique e tente novamente.");
         return;
       }
+      definirSalvando(true);
       try {
-        if (!(await redefinirSenha(email, codigo, senha, confirmarSenha))) {
+        if (!(await (acessoTemporario ? concluirAcessoFuncionario(email,acessoTemporario.token_redefinicao,senha,confirmarSenha) : redefinirSenha(email, codigo, senha, confirmarSenha)))) {
           definirErro("Código inválido ou expirado. Reinicie a recuperação.");
           return;
         }
       } catch (e) {
         definirErro(e.message);
         return;
-      }
+      } finally { definirSalvando(false); }
       irParaEtapa(3);
       return;
     }
@@ -273,7 +278,7 @@ function RecuperarSenha({ aoVoltar }) {
           </div>
 
           <h2 className="acesso-titulo" id="recovery-title">
-            Redefinição de senha
+            {acessoTemporario ? "Defina sua nova senha" : "Redefinição de senha"}
           </h2>
 
           <div className="acesso-subtitulo-caixa">
@@ -342,7 +347,7 @@ function RecuperarSenha({ aoVoltar }) {
                           </svg>
                         </span>
                         <div className="rec-dica-textos">
-                          <strong>Recuperação demonstrativa</strong>
+                          <strong>Recuperação segura</strong>
                           <p>
                             Use o mesmo e-mail cadastrado na sua instituição
                             para liberar a criação da nova senha na próxima
@@ -355,36 +360,19 @@ function RecuperarSenha({ aoVoltar }) {
 
                   {etapa === 2 && (
                     <>
+                      {!acessoTemporario && <>
                       <p>
                         Informe o código de quatro dígitos enviado ao e-mail.
                       </p>
                       <Input
                         tipo="texto"
-                        rotulo="Código de recuperação"
-                        comprimentoMaximo={4}
+                        rotulo="Código de recuperação" comprimentoMaximo={4}
                         valor={codigo}
-                        aoAlterar={(e) =>
-                          definirCodigo(
-                            e.target.value.replace(/\D/g, "").slice(0, 4),
-                          )
-                        }
+                        aoAlterar={(e) => definirCodigo(e.target.value.replace(/\D/g, "").slice(0,4))}
                         obrigatorio
                       />
-                      <button
-                        type="button"
-                        className="rec-email-alterar"
-                        onClick={async () => {
-                          try {
-                            await iniciarRecuperacao(email);
-                            definirCodigo("");
-                            definirErro("");
-                          } catch (e) {
-                            definirErro(e.message);
-                          }
-                        }}
-                      >
-                        Reenviar código
-                      </button>
+                      <button type="button" className="rec-email-alterar" onClick={async()=>{try{await iniciarRecuperacao(email);definirCodigo("");definirErro("");}catch(e){definirErro(e.message);}}}>Reenviar código</button>
+                      </>}
                       <div className="rec-email-resumo">
                         <span className="rec-email-resumo-info">
                           <span className="rec-email-resumo-rotulo">Conta</span>
@@ -392,13 +380,13 @@ function RecuperarSenha({ aoVoltar }) {
                             {email}
                           </strong>
                         </span>
-                        <button
+                        {!acessoTemporario && <button
                           type="button"
                           className="rec-email-alterar"
                           onClick={() => irParaEtapa(1)}
                         >
                           Alterar
-                        </button>
+                        </button>}
                       </div>
 
                       <Input

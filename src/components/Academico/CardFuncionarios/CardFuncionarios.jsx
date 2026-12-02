@@ -28,25 +28,28 @@ function CardFuncionarios({
   alternarStatusFuncionario,
   aoRedefinirSenha,
 }) {
+  const [reenviandoId, definirReenviandoId] = useState(null);
   const [reenviadoId, definirReenviadoId] = useState(null);
+  const [erroEnvio, definirErroEnvio] = useState("");
 
   async function lidarRedefinirSenha(funcionario) {
     const confirmado = window.confirm(
-      `Enviar link de redefinição de senha para ${funcionario.email}?`,
+      `Enviar novo código de acesso para ${funcionario.email}? A senha e as sessões anteriores serão invalidadas.`,
     );
-    if (!confirmado) return;
+    if (!confirmado || reenviandoId !== null || !funcionario.ativa) return;
+    definirReenviandoId(funcionario.id);
+    definirErroEnvio("");
+    definirReenviadoId(null);
 
     try {
       if (!aoRedefinirSenha) throw new Error("Serviço indisponível.");
       await aoRedefinirSenha(funcionario);
     } catch (e) {
-      window.alert(e.message);
+      definirErroEnvio(e.message);
       return;
-    }
+    } finally { definirReenviandoId(null); }
     definirReenviadoId(funcionario.id);
-    setTimeout(() => {
-      definirReenviadoId((atual) => (atual === funcionario.id ? null : atual));
-    }, 3000);
+
   }
 
   return (
@@ -92,6 +95,7 @@ function CardFuncionarios({
         className="academico-lista-wrap"
       >
         <div className="academico-lista">
+          {erroEnvio && <div className="academico-lista-vazia" role="alert"><span>{erroEnvio}</span></div>}
           {funcionarios.length === 0 ? (
             <div className="academico-lista-vazia">
               <strong>Nenhum funcionário encontrado</strong>
@@ -103,7 +107,10 @@ function CardFuncionarios({
             </div>
           ) : (
             funcionarios.map((funcionario) => {
-              const senhaEnviada = reenviadoId === funcionario.id;
+              const estado = funcionario.estadoCredencial;
+              const senhaEnviada = reenviadoId === funcionario.id && estado === 'codigo_pendente';
+              const enviando = reenviandoId === funcionario.id;
+              const rotulo = estado === 'senha_definida' ? 'Senha definida' : estado === 'codigo_pendente' ? 'Código enviado · acesso pendente' : estado === 'troca_pendente' ? 'Troca de senha pendente' : estado === 'sem_codigo_valido' ? 'Sem código válido' : 'Estado não confirmado';
 
               return (
                 <article
@@ -137,6 +144,7 @@ function CardFuncionarios({
                         {funcionario.email}
                         {funcionario.cargo ? ` · ${funcionario.cargo}` : ""}
                       </span>
+                      <span className={`academico-credencial academico-credencial--${estado || 'desconhecido'}`} role="status"><span aria-hidden="true" className="academico-credencial-ponto" />{rotulo}</span>
                     </span>
                   </button>
 
@@ -163,9 +171,10 @@ function CardFuncionarios({
                     className={`academico-botao-redefinir${
                       senhaEnviada ? " academico-botao-redefinir--enviado" : ""
                     }`}
+                    disabled={!funcionario.ativa || reenviandoId !== null}
                     onClick={() => lidarRedefinirSenha(funcionario)}
                   >
-                    {senhaEnviada ? "Link enviado" : "Redefinir senha"}
+                    {enviando ? "Enviando..." : senhaEnviada ? "Código enviado" : "Gerar novo código"}
                   </button>
 
                   <button

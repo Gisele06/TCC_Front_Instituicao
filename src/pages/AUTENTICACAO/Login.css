@@ -200,6 +200,47 @@
   flex-shrink: 0;
 }
 
+.acesso-redes-botao {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.acesso-redes-botao--google {
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.acesso-redes-botao--google .bloom-botao {
+  pointer-events: none;
+}
+
+.acesso-google-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.01;
+  cursor: pointer;
+}
+
+.acesso-google-overlay > div {
+  width: 100% !important;
+  height: 100% !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.acesso-google-overlay iframe {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 44px;
+  margin: 0 !important;
+}
+
 .acesso-cadastro {
   margin: auto 0 0;
   padding-top: clamp(14px, 2vh, 22px);
