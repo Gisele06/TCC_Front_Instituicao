@@ -11,12 +11,15 @@ import {
 } from "../integracao/api.js";
 import { atualizarTudo, limparDados, notificar } from "../integracao/dados.js";
 export async function autenticarUsuario(email, senha) {
-  const u = await abrirSessao(
-    await auth(
-      "/login",
-      post({ email: String(email).trim().toLowerCase(), senha }),
-    ),
+  const d = await auth(
+    "/login",
+    post({ email: String(email).trim().toLowerCase(), senha }),
   );
+  if (d.troca_senha_obrigatoria) {
+    if (!d.token_redefinicao) throw new Error("Token de redefinição ausente.");
+    return d;
+  }
+  const u = await abrirSessao(d);
   await atualizarTudo();
   return u;
 }

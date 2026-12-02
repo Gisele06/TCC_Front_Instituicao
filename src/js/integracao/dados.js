@@ -14,33 +14,43 @@ const dados = new Map(),
   erros = new Map();
 let versao = 0;
 const listeners = new Set();
+
 export function notificar() {
   versao++;
   listeners.forEach((f) => f());
 }
+
 export const escutar = (f) => {
   listeners.add(f);
   return () => listeners.delete(f);
 };
+
 export const obterVersao = () => versao;
+
 export const obterErros = () =>
   [...erros.entries()].map(([r, e]) => `${r}: ${e}`);
+
 export const ler = (r, def = []) => dados.get(r) ?? def;
+
 export const catalogo = (r) => catalogos.get(r) || [];
+
 export function definir(r, v) {
   dados.set(r, v);
   notificar();
   return v;
 }
+
 export function limparDados() {
   dados.clear();
   catalogos.clear();
   erros.clear();
   notificar();
 }
+
 globalThis.window?.addEventListener("bloom:instituicao:logout", limparDados);
 const chaveLocal = (r, id) =>
   `bloom:inst:visual:v2:${usuarioAtual()?.id}:${idInstituicao()}:${r}:${id}`;
+
 export function visual(r, id) {
   try {
     return JSON.parse(
@@ -50,6 +60,7 @@ export function visual(r, id) {
     return {};
   }
 }
+
 export function salvarVisual(r, id, d) {
   try {
     globalThis.localStorage?.setItem(
@@ -58,6 +69,7 @@ export function salvarVisual(r, id, d) {
     );
   } catch {}
 }
+
 const n = (v) =>
   String(v ?? "")
     .normalize("NFD")
@@ -70,6 +82,7 @@ const id = (v) => {
     throw new Error("Selecione um registro válido da API.");
   return x;
 };
+
 export const idCatalogo = (c, v) => {
   const item = catalogo(c).find(
     (x) =>
@@ -142,6 +155,7 @@ const chaves = {
   ],
   redesApoio: ["/redes-apoio", "redes_apoio", "rede_apoio", "id_rede_de_apoio"],
 };
+
 export function mapear(r, x) {
   const k = chaves[r]?.[3];
   const uid = String(x[k] ?? x.id);
@@ -194,6 +208,7 @@ export function mapear(r, x) {
       ativa: b(x.ativo),
       foto: x.url_foto || "",
       cargo: x.cargo || "",
+      estadoCredencial: x.estado_credencial,
     };
   if (r === "redesApoio")
     return {
@@ -279,6 +294,7 @@ export function mapear(r, x) {
   }
   return a;
 }
+
 async function hidratar(r, a) {
   for (const k of [
     "imagem",
@@ -290,6 +306,7 @@ async function hidratar(r, a) {
     if (a[k]) a[k] = await hidratarImagem(a[k]);
   return a;
 }
+
 async function listar(path, key) {
   let all = [];
   for (let page = 1; page <= 100; page++) {
@@ -309,7 +326,17 @@ async function listar(path, key) {
   }
   return all;
 }
+
 export async function carregar(r) {
+  if (
+    r === "funcionarios" &&
+    String(
+      usuarioAtual()?.tipo_perfil || usuarioAtual()?.perfilInstitucional || "",
+    ).toLowerCase() !== "administrador"
+  ) {
+    definir(r, []);
+    return [];
+  }
   const g = versaoSessao();
   try {
     let v;
@@ -352,6 +379,7 @@ export async function carregar(r) {
     throw e;
   }
 }
+
 export async function carregarCatalogos() {
   const g = versaoSessao();
   await Promise.allSettled(
@@ -377,6 +405,7 @@ export async function carregarCatalogos() {
   );
   if (g === versaoSessao()) notificar();
 }
+
 export async function atualizarTudo() {
   await Promise.allSettled([
     carregarCatalogos(),
@@ -384,6 +413,7 @@ export async function atualizarTudo() {
     ...["denuncias", "home", "panorama", "locais"].map(carregar),
   ]);
 }
+
 export const obter = (r, i) =>
   i == null ? ler(r) : ler(r).find((x) => String(x.id) === String(i)) || null;
 const enviarHora = (v) => (v?.length === 5 ? v + ":00" : v);
@@ -507,6 +537,7 @@ export async function payload(r, d, ant = null) {
   }
   throw new Error("Recurso não suportado.");
 }
+
 export async function salvar(r, d, i = null) {
   const [path, , singular] = chaves[r];
   const ant = i == null ? null : obter(r, i);
@@ -586,6 +617,7 @@ export async function salvar(r, d, i = null) {
     );
   return final;
 }
+
 export async function remover(r, i) {
   const g = versaoSessao();
   const [path] = chaves[r];
@@ -597,6 +629,7 @@ export async function remover(r, i) {
   );
   return true;
 }
+
 export const mapearDenuncia = (x) => ({
   ...x,
   id: String(x.id),
@@ -614,6 +647,7 @@ export const mapearDenuncia = (x) => ({
   anexos: (x.evidencias || []).map((e) => ({ ...e, rotulo: e.nome })),
   mensagens: ler("mensagens_" + x.id).length,
 });
+
 export async function detalheDenuncia(i) {
   const g = versaoSessao();
   const d = await inst("/denuncias/" + id(i));
@@ -633,6 +667,7 @@ export async function detalheDenuncia(i) {
   }
   return d;
 }
+
 export async function mensagensDenuncia(i) {
   const g = versaoSessao();
   const d = await inst(`/denuncias/${id(i)}/mensagens`);

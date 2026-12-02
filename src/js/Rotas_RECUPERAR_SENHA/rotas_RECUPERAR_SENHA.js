@@ -41,3 +41,23 @@ export async function redefinirSenha(email, codigo, senha, confirmarSenha) {
   recuperacao = null;
   return true;
 }
+
+export async function concluirAcessoFuncionario(
+  email,
+  token,
+  senha,
+  confirmarSenha,
+) {
+  if (!token || !validarRecuperacao(senha, confirmarSenha))
+    throw new Error("Informe uma senha válida e confirme-a.");
+  await auth(
+    "/recuperar-senha/redefinir",
+    post({
+      email,
+      token_redefinicao: token,
+      nova_senha: senha,
+      confirmar_nova_senha: confirmarSenha,
+    }),
+  );
+  return true;
+}

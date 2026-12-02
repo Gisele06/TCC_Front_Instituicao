@@ -32,6 +32,8 @@ function EditorFuncionario({ existente, aoVoltar, aoSalvar, aoExcluir }) {
       return;
     }
 
+    if (!cargo) { definirErro("Selecione o cargo do funcionário."); return; }
+
     aoSalvar({
       ...(existente?.id ? { id: existente.id } : {}),
       nome: nomeLimpo,
@@ -67,7 +69,7 @@ function EditorFuncionario({ existente, aoVoltar, aoSalvar, aoExcluir }) {
             <div className="academico-funcionario-coluna">
               {!existente && (
                 <label className="academico-campo">
-                  <span>Foto do funcionário</span>
+                  <span>Foto do funcionário <small className="academico-foto-opcional">(opcional)</small></span>
                   <Input
                     tipo="arquivo"
                     aceitar="image/jpeg,image/png,image/webp"
@@ -83,6 +85,7 @@ function EditorFuncionario({ existente, aoVoltar, aoSalvar, aoExcluir }) {
                       r.readAsDataURL(f);
                     }}
                   />
+                  <small className="academico-foto-opcional">Sem foto, o Bloom cria um avatar com as iniciais.</small>
                 </label>
               )}
               <label className="academico-campo">

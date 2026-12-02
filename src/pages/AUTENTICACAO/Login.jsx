@@ -1,8 +1,5 @@
 import { useState, useRef } from "react";
-import {
-  autenticarUsuario,
-  autenticarUsuarioGoogle,
-} from "../../js/Rotas_LOGIN/rotas_LOGIN.js";
+import { autenticarUsuario, autenticarUsuarioGoogle } from "../../js/Rotas_LOGIN/rotas_LOGIN.js";
 import { motion, useReducedMotion } from "framer-motion";
 import { createPortal } from "react-dom";
 import { GoogleLogin } from "@react-oauth/google";
@@ -12,6 +9,7 @@ import Botao from "../../components/Gerais/Botao/Botao.jsx";
 import iconeGoogle from "../../img/icones/google.png";
 import iconeFacebook from "../../img/icones/facebook.png";
 import "./Login.css";
+import RecuperarSenha from "./RecuperarSenha.jsx";
 
 const CURVA_CINEMATICA = [0.16, 1, 0.3, 1];
 const FADE_ABA = {
@@ -22,6 +20,8 @@ const FADE_ABA = {
 
 function Login({ aoEntrar, aoCriarConta, aoRecuperarSenha }) {
   const [erro, definirErro] = useState("");
+  const [acessoTemporario, definirAcessoTemporario] = useState(null);
+  const [enviando, definirEnviando] = useState(false);
   const [saindo, definirSaindo] = useState(false);
 
   const entradaIniciada = useRef(false);
@@ -30,36 +30,38 @@ function Login({ aoEntrar, aoCriarConta, aoRecuperarSenha }) {
   function dispararEntrada() {
     if (entradaIniciada.current) return;
     entradaIniciada.current = true;
-    if (reduzirMovimento) {
-      aoEntrar();
-      return;
-    }
+    if (reduzirMovimento) { aoEntrar(); return; }
     definirSaindo(true);
   }
 
   async function entrar(evento) {
     evento.preventDefault();
-    if (entradaIniciada.current) return;
+    if (entradaIniciada.current || enviando) return;
+    definirEnviando(true);
     const dados = new FormData(evento.currentTarget);
     try {
-      if (await autenticarUsuario(dados.get("email"), dados.get("senha"))) {
+      const resultado = await autenticarUsuario(dados.get("email"), dados.get("senha"));
+      if (resultado?.troca_senha_obrigatoria) { definirErro(""); definirAcessoTemporario(resultado); return; }
+      if (resultado) {
         dispararEntrada();
       } else {
         definirErro("E-mail ou senha inválidos.");
       }
     } catch (e) {
       definirErro(e.message);
-    }
+    } finally { definirEnviando(false); }
   }
 
   const loginComGoogle = async (resposta) => {
-    try {
-      await autenticarUsuarioGoogle(resposta.credential);
-      dispararEntrada();
-    } catch (e) {
-      definirErro(e.message);
-    }
+      try {
+        await autenticarUsuarioGoogle(resposta.credential);
+        dispararEntrada();
+      } catch (e) {
+        definirErro(e.message);
+      }
   };
+
+  if (acessoTemporario) return <RecuperarSenha acessoTemporario={acessoTemporario} aoVoltar={()=>definirAcessoTemporario(null)} />;
 
   return (
     <LayoutAutenticacao>
@@ -72,10 +74,7 @@ function Login({ aoEntrar, aoCriarConta, aoRecuperarSenha }) {
             ? { opacity: 0, scale: 1.06, y: -10, filter: "blur(10px)" }
             : { opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }
         }
-        transition={{
-          duration: reduzirMovimento ? 0 : 0.35,
-          ease: CURVA_CINEMATICA,
-        }}
+        transition={{ duration: reduzirMovimento ? 0 : 0.35, ease: CURVA_CINEMATICA }}
       >
         <motion.div
           className="acesso-cartao-conteudo"
@@ -116,7 +115,7 @@ function Login({ aoEntrar, aoCriarConta, aoRecuperarSenha }) {
                 rotulo="Senha"
                 imagemAcesso="cadeado"
                 autocompletar="current-password"
-                placeholder="Digite sua senha"
+                placeholder="Digite sua senha ou código"
                 rodape={
                   <button
                     className="acesso-recuperar"
@@ -146,19 +145,33 @@ function Login({ aoEntrar, aoCriarConta, aoRecuperarSenha }) {
 
             <div className="acesso-envio">
               <Botao estilo="principal" tipo="submit">
-                Entrar
+                {enviando ? "Entrando..." : "Entrar"}
               </Botao>
             </div>
           </form>
 
           <div className="acesso-redes">
-            <div className="acesso-redes-botao">
-              <GoogleLogin
-                onSuccess={loginComGoogle}
-                onError={() =>
-                  definirErro("Não foi possível entrar com Google.")
-                }
-              />
+            <div className="acesso-redes-botao acesso-redes-botao--google">
+              <button
+                type="button"
+                className="bloom-botao bloom-botao-contorno"
+                tabIndex={-1}
+                aria-hidden="true"
+              >
+                <img src={iconeGoogle} alt="" />
+                Google
+              </button>
+
+              <div className="acesso-google-overlay">
+                <GoogleLogin
+                  onSuccess={loginComGoogle}
+                  onError={() =>
+                    definirErro("Não foi possível entrar com Google.")
+                  }
+                  size="large"
+                  shape="pill"
+                />
+              </div>
             </div>
 
             <div className="acesso-redes-botao">
@@ -204,7 +217,7 @@ function Login({ aoEntrar, aoCriarConta, aoRecuperarSenha }) {
               aoEntrar();
             }}
           />,
-          document.body,
+          document.body
         )}
     </LayoutAutenticacao>
   );

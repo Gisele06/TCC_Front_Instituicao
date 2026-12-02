@@ -63,3 +63,9 @@
     display: none;
   }
 }
+
+.academico-credencial { display: inline-flex; align-items: center; gap: 6px; width: fit-content; font-size: 12px; line-height: 1.4; color: #806226; }
+.academico-credencial--senha_definida { color: #32775a; }
+.academico-credencial-ponto { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.academico-botao-redefinir:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width:680px) { .academico-item-funcionario { flex-wrap: wrap; } .academico-botao-redefinir { display: inline-flex; } }

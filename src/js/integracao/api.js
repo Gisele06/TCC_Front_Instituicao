@@ -18,6 +18,7 @@ export class ApiError extends Error {
     this.detalhes = detalhes;
   }
 }
+
 export const post = (body) => ({ method: "POST", body });
 export const patch = (body) => ({ method: "PATCH", body });
 export const del = { method: "DELETE" };
@@ -44,6 +45,7 @@ export function encerrarSessao() {
   globalThis.sessionStorage?.removeItem("bloom_localizacao_usuario");
   globalThis.window?.dispatchEvent(new Event("bloom:instituicao:logout"));
 }
+
 function guardarTokens(d) {
   const t = d.token || d;
   if (!t.access_token || !t.refresh_token)
@@ -51,6 +53,7 @@ function guardarTokens(d) {
   sessao = { ...t, expira: Date.now() + Number(t.expires_in || 0) * 1000 };
   globalThis.sessionStorage?.setItem(KEY, JSON.stringify(sessao));
 }
+
 export async function requisitar(
   base,
   rota,
@@ -75,7 +78,9 @@ export async function requisitar(
           : multipart
             ? body
             : JSON.stringify(body),
-      signal: AbortSignal.timeout(45000),
+      signal: AbortSignal.timeout(
+        rota.startsWith("/funcionarios") && method === "POST" ? 60000 : 45000,
+      ),
     });
   } catch {
     throw new ApiError("Não foi possível conectar à API.", 0);
@@ -92,7 +97,9 @@ export async function requisitar(
     throw new ApiError("Resposta inválida da API.", 502);
   return d.response;
 }
+
 export const auth = (r, o) => requisitar(AUTH, r, o);
+
 async function renovar() {
   if (renovacao) return renovacao;
   const g = geracao,
@@ -114,6 +121,7 @@ async function renovar() {
   renovacao = p;
   return p;
 }
+
 async function protegido(base, r, o = {}) {
   if (!temSessao()) throw new ApiError("Entre na sua conta.", 401);
   const g = geracao;
@@ -144,8 +152,11 @@ async function protegido(base, r, o = {}) {
   if (g !== geracao) throw new ApiError("Sessão alterada.", 401);
   return d;
 }
+
 export const inst = (r, o) => protegido(INST, r, o);
+
 export const publico = (r, o) => requisitar(INST, r, o);
+
 export async function consultarSessao() {
   const d = await protegido(AUTH, "/me");
   const u = d.usuario || {};
@@ -194,13 +205,18 @@ export async function consultarSessao() {
     cargo: escolha.cargo || u.cargo || u.tipo_perfil,
     instituicao: unidade.nome,
     telefone: unidade.telefone || "",
-    foto: await hidratarImagem(unidade.logo || ""),
+    foto: await hidratarImagem(
+      String(u.tipo_perfil || u.nome_perfil).toLowerCase() === "administrador"
+        ? unidade.logo || ""
+        : u.foto_funcionario || "",
+    ),
     banner: await hidratarImagem(unidade.foto_da_unidade || ""),
     unidade,
-    perfilInstitucional: u.tipo_perfil,
+    perfilInstitucional: u.tipo_perfil || u.nome_perfil,
   };
   return perfil;
 }
+
 export async function abrirSessao(d) {
   encerrarSessao();
   guardarTokens(d);
@@ -211,6 +227,7 @@ export async function abrirSessao(d) {
     throw e;
   }
 }
+
 export async function restaurarSessao() {
   if (!temSessao()) return null;
   try {
@@ -220,6 +237,7 @@ export async function restaurarSessao() {
     throw e;
   }
 }
+
 const urls = new Map();
 export async function hidratarImagem(v) {
   if (!v || typeof v !== "string") return v;
@@ -249,6 +267,7 @@ export async function hidratarImagem(v) {
   }
   return urls.get(chave);
 }
+
 export async function enviarImagem(v) {
   if (!v) throw new Error("Selecione uma imagem obrigatória.");
   if (!String(v).startsWith("data:")) {
@@ -268,6 +287,7 @@ export async function enviarImagem(v) {
   if (!d.arquivo?.url) throw new Error("URL de imagem ausente.");
   return d.arquivo.url;
 }
+
 export const senhaValida = (s) =>
   typeof s === "string" &&
   Array.from(s).length >= 8 &&
