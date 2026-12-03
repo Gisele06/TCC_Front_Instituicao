@@ -464,7 +464,7 @@ function CardVisaoGeral({ dadosPorPeriodo = DADOS_POR_PERIODO }) {
               {/* Rótulos do eixo X */}
               {dados.map((item, i) => (
                 <text
-                  key={`${periodo}-${item.data}`}
+                  key={`${periodo}-${item.data}-${i}`}
                   x={geometria.pontosX[i]}
                   y={dimensoes.altura - 6}
                   textAnchor={
