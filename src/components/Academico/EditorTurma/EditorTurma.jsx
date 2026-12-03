@@ -64,6 +64,13 @@ function EditorTurma({
   aoSalvar,
 }) {
   const cursosDisponiveis = obterCursosDisponiveis();
+  const salasAtivas = salas.filter((sala) => sala.ativa !== false);
+  const materiaInicial =
+    materias.find((materia) =>
+      (materia.cursos || []).some(
+        (idCurso) => String(idCurso) === String(existente?.cursoId || ""),
+      ),
+    )?.id ?? "";
 
   const [nome, definirNome] = useState(existente?.nome ?? "");
   const [status, definirStatus] = useState(
@@ -71,6 +78,13 @@ function EditorTurma({
   );
   const [turnoId, definirTurnoId] = useState(existente?.turnoId || "");
   const [cursoId, definirCursoId] = useState(existente?.cursoId || "");
+  const materiasDoCurso = cursoId
+    ? materias.filter((materia) =>
+        (materia.cursos || []).some(
+          (idCurso) => String(idCurso) === String(cursoId),
+        ),
+      )
+    : [];
   const [descricao, definirDescricao] = useState(existente?.descricao ?? "");
   const [inicio, definirInicio] = useState(existente?.inicio ?? "");
   const [fim, definirFim] = useState(existente?.fim ?? "");
@@ -83,8 +97,8 @@ function EditorTurma({
           {
             ...criarHorario(
               criarId("horario"),
-              materias[0]?.id ?? "",
-              salas[0]?.id ?? "",
+              materiaInicial,
+              salasAtivas[0]?.id ?? "",
             ),
             inicio: "",
             fim: "",
@@ -112,6 +126,26 @@ function EditorTurma({
     });
   }
 
+  function alterarCurso(novoCursoId) {
+    definirCursoId(novoCursoId);
+    const materiasPermitidas = materias
+      .filter((materia) =>
+        (materia.cursos || []).some(
+          (idCurso) => String(idCurso) === String(novoCursoId),
+        ),
+      )
+      .map((materia) => String(materia.id));
+    const primeiraMateria = materiasPermitidas[0] || "";
+
+    definirHorarios((atuais) =>
+      atuais.map((horario) =>
+        materiasPermitidas.includes(String(horario.materiaId))
+          ? horario
+          : { ...horario, materiaId: primeiraMateria },
+      ),
+    );
+  }
+
   function adicionarIntervalo() {
     definirIntervalos((atuais) => [
       ...atuais,
@@ -135,8 +169,8 @@ function EditorTurma({
     const novo = {
       ...criarHorario(
         criarId("horario"),
-        materias[0]?.id ?? "",
-        salas[0]?.id ?? "",
+        materiasDoCurso[0]?.id ?? "",
+        salasAtivas[0]?.id ?? "",
       ),
       inicio: "",
       fim: "",
@@ -221,6 +255,30 @@ function EditorTurma({
       return;
     }
 
+    if (
+      horarios.some(
+        (horario) =>
+          !materiasDoCurso.some(
+            (materia) => String(materia.id) === String(horario.materiaId),
+          ),
+      )
+    ) {
+      definirErro("Selecione matérias vinculadas ao curso da turma.");
+      return;
+    }
+
+    if (
+      horarios.some(
+        (horario) =>
+          !salasAtivas.some(
+            (sala) => String(sala.id) === String(horario.salaId),
+          ),
+      )
+    ) {
+      definirErro("Selecione uma sala ativa para cada matéria da turma.");
+      return;
+    }
+
     aoSalvar({
       id: existente?.id ?? criarId("turma"),
       nome: nome.trim(),
@@ -284,7 +342,7 @@ function EditorTurma({
                   rotulo="Curso da turma"
                   placeholder="Selecione o curso"
                   valor={cursoId}
-                  aoAlterar={(e) => definirCursoId(e.target.value)}
+                  aoAlterar={(e) => alterarCurso(e.target.value)}
                   classeCampo="academico-popover"
                 >
                   <option value="">Selecione</option>
@@ -501,6 +559,16 @@ function EditorTurma({
                 type="button"
                 className="turma-botao-adicionar"
                 onClick={adicionarMateria}
+                disabled={!cursoId || materiasDoCurso.length === 0 || salasAtivas.length === 0}
+                title={
+                  !cursoId
+                    ? "Selecione o curso primeiro"
+                    : materiasDoCurso.length === 0
+                      ? "Não há matérias vinculadas a este curso"
+                      : salasAtivas.length === 0
+                        ? "Cadastre ou ative uma sala primeiro"
+                        : "Adicionar matéria"
+                }
               >
                 Adicionar
               </button>
@@ -549,11 +617,16 @@ function EditorTurma({
                             obrigatorio
                             classeCampo="turma-materia-titulo-select"
                           >
-                            {materias.map((materia) => (
+                            {materiasDoCurso.map((materia) => (
                               <option key={materia.id} value={materia.id}>
                                 {materia.nome}
                               </option>
                             ))}
+                            {materiasDoCurso.length === 0 && (
+                              <option value="" disabled>
+                                Nenhuma matéria vinculada a este curso
+                              </option>
+                            )}
                           </Input>
                         </div>
 
@@ -686,11 +759,22 @@ function EditorTurma({
                                   obrigatorio
                                   classeCampo="academico-popover turma-popover-horario"
                                 >
-                                  {salas.map((sala) => (
+                                  {salasAtivas.map((sala) => (
                                     <option key={sala.id} value={sala.id}>
                                       {sala.nome}
                                     </option>
                                   ))}
+                                  {salas.some(
+                                    (sala) =>
+                                      String(sala.id) === String(horario.salaId) &&
+                                      sala.ativa === false,
+                                  ) && (
+                                    <option value={horario.salaId} disabled>
+                                      {salas.find(
+                                        (sala) => String(sala.id) === String(horario.salaId),
+                                      )?.nome || "Sala"} (inativa — selecione outra)
+                                    </option>
+                                  )}
                                 </Input>
                               </div>
                             </div>
